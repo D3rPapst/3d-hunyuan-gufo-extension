@@ -39,4 +39,4 @@ Provider `hy3dpaint` (object_generation), model directory from `tools/hy3dpaint/
 ## Stages and checks
 
 See `work\hy3d-paint-port\PLAN.md` for the stage table, the parity numbers against
-the original (`tools/hy3dpaint/ref/run_ref.py`, `gufo3d_hy3dpaint_gpu_test parity`) and timings.
+the original (`tools/hy3dpaint/ref/run_ref.py`, `gufo3d_hunyuan_paint_gpu_test parity`) and timings.

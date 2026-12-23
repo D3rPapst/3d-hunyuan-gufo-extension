@@ -6,7 +6,7 @@ flow-matching DiT (21 blocks, mixture of experts in the last 6) and the shape-VA
 natively on HIP. It reuses the TripoSG classes (same layout) with the Hunyuan3D shapes;
 texturing (hy3dpaint) is not part of it.
 
-Part of gufo3d since 0.1.0; GPU measurements below.
+Part of gufo3d_hunyuan (in the gufo3d package from 0.1.0 to 0.3.0); GPU measurements below.
 
 `POST /v1/3d/generations {model: "hunyuan3d-2.1", image, steps (50), guidance (5.0), seed,
 resolution 256|384|512 (512), max_faces, preview, print_ready ...}` - same job API as

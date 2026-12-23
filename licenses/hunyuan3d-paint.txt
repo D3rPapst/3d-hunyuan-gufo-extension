@@ -6,6 +6,6 @@ TENCENT HUNYUAN 3D 2.1 COMMUNITY LICENSE AGREEMENT, see hunyuan3d-2.1.txt and hu
 Components the pipeline uses:
   * facebook/dinov2-giant (reference image encoder): Apache License 2.0, see dinov2.txt.
   * Real-ESRGAN RealESRGAN_x4plus (xinntao/Real-ESRGAN, BasicSR RRDBNet): BSD 3-Clause License,
-    Copyright (c) 2021, Xintao Wang.
-  * xatlas (UV unwrap): MIT, see xatlas.txt.
+    Copyright (c) 2021, Xintao Wang, see realesrgan.txt; BasicSR: Apache License 2.0, see basicsr.txt.
+  * xatlas (UV unwrap): MIT; it is part of the gufo3d package this package builds on.
   * OpenCV Canny / inpaint (ported): Apache License 2.0, see opencv.txt.

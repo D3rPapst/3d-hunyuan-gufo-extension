@@ -1,3 +1,62 @@
+gufo3d_hunyuan: licences of the source code
+
+SPDX-License-Identifier: LicenseRef-Tencent-Hunyuan-3D-2.1-Community AND LicenseRef-Tencent-Hunyuan-3D-2.0-Community AND MIT AND Apache-2.0 AND BSD-3-Clause
+
+THIS PACKAGE IS NOT UNDER THE MIT LICENSE. ITS MODEL CODE IS LICENSED UNDER THE TENCENT HUNYUAN 3D
+COMMUNITY LICENSE AGREEMENTS, WHICH DO NOT APPLY IN THE EUROPEAN UNION, THE UNITED KINGDOM AND
+SOUTH KOREA. THEIR TERRITORY IS THE WORLD WITHOUT THESE REGIONS. OUTSIDE THE TERRITORY THE
+AGREEMENTS GRANT NO RIGHT TO USE, REPRODUCE, MODIFY, DISTRIBUTE OR DISPLAY THIS CODE, THE MODEL
+WEIGHTS OR THEIR OUTPUT (SECTION 5(c) OF EACH AGREEMENT).
+
+1. Tencent Hunyuan 3D 2.1 Community License Agreement
+   (LicenseRef-Tencent-Hunyuan-3D-2.1-Community; text licenses/hunyuan3d-2.1.txt, Tencent's
+   notice file licenses/hunyuan3d-2.1-notice.txt)
+   - src/models/hunyuan3d/, tools/hunyuan3d/, tests/models/hunyuan3d/: C++/HIP port of the shape
+     model code hy3dshape of https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1
+   - src/models/hy3dpaint/, tools/hy3dpaint/, tests/models/hy3dpaint/: C++/HIP port of the paint
+     code hy3dpaint of the same repository (model, pipeline, MeshRender, custom_rasterizer,
+     mesh_inpaint_processor), apart from the parts under point 3
+
+2. Tencent Hunyuan 3D 2.0 Community License Agreement
+   (LicenseRef-Tencent-Hunyuan-3D-2.0-Community; text licenses/hunyuan3d-2.0.txt, Tencent's
+   notice file licenses/hunyuan3d-2.0-notice.txt)
+   - src/models/hunyuan3d_mv/, tools/hunyuan3d_mv/, tests/models/hunyuan3d_mv/: C++/HIP port of
+     the multi-view shape code hy3dgen/shapegen of https://github.com/Tencent/Hunyuan3D-2. The
+     test data in tests/models/hunyuan3d_mv/data are small randomly initialised instances of
+     those modules and their outputs, not Tencent's weights. The port also uses the
+     preprocessing of point 1.
+
+   These files are derivative works ("Works") under the agreements. Both agreements: allow
+   distribution exclusively in the Territory and only with a copy of the agreement, prominent
+   notices of the changed files and the notice of section 3(d), which NOTICE contains
+   (section 3); bind every user to the rules of use of sections 5(a) and 5(b) and to the
+   Acceptable Use Policy (Exhibit A), which must be passed on as an enforceable provision; and
+   are limited to the Territory (sections 1 and 5(c)).
+
+3. Other licences inside these directories (NOTICE has the copyright notices)
+   - src/models/hy3dpaint/cv_ports.cpp: ports of cv::Canny and cv::inpaint of OpenCV,
+     Apache-2.0 (licenses/opencv.txt)
+   - src/models/hy3dpaint/esrgan.cpp: the RRDBNet network of Real-ESRGAN / BasicSR,
+     BSD-3-Clause (licenses/realesrgan.txt) and Apache-2.0 (licenses/basicsr.txt);
+     tools/hy3dpaint/ref/shims/basicsr/archs/arch_util.py copies three helpers of BasicSR,
+     Apache-2.0
+   - src/models/hy3dpaint/dino.cpp: the DINOv2 giant image encoder, Apache-2.0
+     (licenses/dinov2.txt)
+
+4. MIT License (text below): the files that are not derived from the projects above, namely
+   src/provider/hunyuan/, tests/provider/, extension.cmake, extension.json and the documentation
+   written for this package.
+
+This package builds on the separate package gufo3d and links its libraries; gufo3d has its own
+licence (MIT with a Hi3D part and other exceptions, see its LICENSE). The paint port uses the
+general HIP helpers under src/models/hi3d of gufo3d, which that package places under the Hi3D
+Open License Agreement Version 1.0.
+
+Model weights are not part of this repository; the Hunyuan3D weights are under the same Tencent
+agreements.
+
+--------------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 gufo contributors

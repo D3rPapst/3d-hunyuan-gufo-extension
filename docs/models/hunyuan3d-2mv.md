@@ -11,7 +11,7 @@ shape model of Tencent Hunyuan3D-2mv (provider `hunyuan3d_mv`):
 
 The variant is stored in the converted file (`gufo.hunyuan3d_mv.variant`); one server runs one file.
 
-Part of gufo3d 0.4.0. gufo-studio-windows 2.2.32 offers the normal variant; the turbo variant has
+Part of gufo3d_hunyuan (first shipped in the gufo3d 0.4.0 worker). gufo-studio-windows 2.2.32 offers the normal variant; the turbo variant has
 only been run in the CPU checks.
 
 ## Request
@@ -69,7 +69,7 @@ only been run in the CPU checks.
 
 CPU reference against the official PyTorch modules (tiny random instances, data in
 `tests/models/hunyuan3d_mv/data`, written by `tools/hunyuan3d_mv/make_reference.py` through the
-converter): see `gufo3d.hunyuan3d_mv_cpu` - both schedules bit-exact, DINOv2 SwiGLU + view
+converter): see `gufo3d_hunyuan.mv_cpu` - both schedules bit-exact, DINOv2 SwiGLU + view
 embedding and the DiT (normal and guidance-distilled) at FP32 rounding level.
 
 GPU (gfx1151, Windows, 2026-12-22, `hunyuan3d-2mv`, three views, 512, 50 steps, through the

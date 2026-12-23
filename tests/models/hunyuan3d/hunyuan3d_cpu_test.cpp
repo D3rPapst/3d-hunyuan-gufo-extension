@@ -10,6 +10,7 @@
 
 #include "src/models/hunyuan3d/config.hpp"
 #include "src/models/hunyuan3d/mesh_clean.hpp"
+#include "src/models/hunyuan3d/moe.hpp"
 #include "src/models/hunyuan3d/preprocess.hpp"
 #include "src/models/hunyuan3d/sampler.hpp"
 #include "src/models/triposg/dit.hpp"
@@ -137,7 +138,7 @@ void FloaterTest() {
 void MoeTest() {
     // softmax([0, ln 2, ln 3, 0]) = [1/7, 2/7, 3/7, 1/7]; top-2 = experts 2 and 1, weights not renormalised.
     const float logits[8] = {0.f, std::log(2.f), std::log(3.f), 0.f, 5.f, 0.f, 0.f, 0.f};
-    const auto r = tp::moe_route(logits, 2, 4, 2);
+    const auto r = hy::moe_route(logits, 2, 4, 2);
     Expect(r[2].rows.size() == 1 && r[1].rows[0] == 0 && std::fabs(r[2].weights[0] - 3.f / 7) < 1e-6f &&
                std::fabs(r[1].weights[0] - 2.f / 7) < 1e-6f,
            "token 0 -> experts 2 (3/7) and 1 (2/7)");
@@ -148,10 +149,11 @@ void MoeTest() {
     // Tiny DiT with MoE on random weights: finite, and the MoE blocks change the result.
     tp::DitShape s = hy::dit_shape();
     s.width = 64; s.heads = 2; s.layers = 5; s.mlp = 128; s.cross_dim = 32; s.in_channels = 8;
-    s.moe_layers = 2; s.experts = 4; s.moe_top_k = 2;
+    s.extended_layers = 2;
+    const hy::MoeShape moe{.layers = 2, .experts = 4, .top_k = 2};
     tp::DitShape plain = s;
-    plain.moe_layers = 0;
-    const tp::DitHostWeights wm = tp::DitHostWeights::Random(s, 3, 0.08f);
+    plain.extended_layers = 0;
+    const tp::DitHostWeights wm = tp::DitHostWeights::Random(s, 3, 0.08f, hy::moe_extension(s, moe));
     const tp::DitHostWeights wp = tp::DitHostWeights::Random(plain, 3, 0.08f);
     std::vector<float> x(6 * 8), cond(5 * 32);
     for (std::size_t i = 0; i < x.size(); ++i) x[i] = std::sin(0.3f * static_cast<float>(i));

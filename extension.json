@@ -1,39 +1,17 @@
 {
   "schema": 1,
-  "name": "gufo3d",
+  "name": "gufo3d_hunyuan",
   "version": "0.4.0",
   "api_version": ">= 0.3.82",
-  "entry": "gufo3d_register",
-  "registration_target": "gufo3d_provider",
-  "depends": [],
+  "entry": "gufo3d_hunyuan_register",
+  "registration_target": "gufo3d_hunyuan_provider",
+  "depends": [
+    "gufo3d"
+  ],
   "platforms": [
     "windows"
   ],
   "providers": [
-    {
-      "id": "triposg",
-      "capability": "object_generation",
-      "keys": [
-        "safetensors:gufo.triposg"
-      ],
-      "model_ids": [
-        "triposg"
-      ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_triposg_provider_register"
-    },
-    {
-      "id": "trellis2",
-      "capability": "object_generation",
-      "keys": [
-        "safetensors:gufo.trellis2"
-      ],
-      "model_ids": [
-        "trellis2"
-      ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_trellis2_provider_register"
-    },
     {
       "id": "hunyuan3d",
       "capability": "object_generation",
@@ -43,8 +21,8 @@
       "model_ids": [
         "hunyuan3d-2.1"
       ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_hunyuan3d_provider_register"
+      "target": "gufo3d_hunyuan_provider_hip",
+      "entry": "gufo3d_hunyuan_shape_provider_register"
     },
     {
       "id": "hunyuan3d_mv",
@@ -56,44 +34,8 @@
         "hunyuan3d-2mv",
         "hunyuan3d-2mv-turbo"
       ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_hunyuan3d_mv_provider_register"
-    },
-    {
-      "id": "hi3d",
-      "capability": "object_generation",
-      "keys": [
-        "diffusers:Sparc3DPipeline"
-      ],
-      "model_ids": [
-        "hi3d"
-      ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_hi3d_provider_register"
-    },
-    {
-      "id": "direct3d",
-      "capability": "object_generation",
-      "keys": [
-        "diffusers:Direct3DV3Pipeline"
-      ],
-      "model_ids": [
-        "direct3d-v3"
-      ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_direct3d_provider_register"
-    },
-    {
-      "id": "unirig",
-      "capability": "object_generation",
-      "keys": [
-        "safetensors:gufo.unirig"
-      ],
-      "model_ids": [
-        "unirig"
-      ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_unirig_provider_register"
+      "target": "gufo3d_hunyuan_provider_hip",
+      "entry": "gufo3d_hunyuan_mv_provider_register"
     },
     {
       "id": "hy3dpaint",
@@ -104,403 +46,91 @@
       "model_ids": [
         "hunyuan3d-2.1-paint"
       ],
-      "target": "gufo3d_provider_hip",
-      "entry": "gufo3d_hy3dpaint_provider_register"
-    }
-  ],
-  "options": [
-    {
-      "name": "--trellis2-texture",
-      "type": "boolean",
-      "commands": [
-        "serve object-generation"
-      ],
-      "providers": [
-        "trellis2"
-      ],
-      "help": "Also load the TRELLIS.2 texture flow and decoder, so requests can ask for gufo.texture"
-    },
-    {
-      "name": "--direct3d-image-encoder",
-      "type": "path",
-      "commands": [
-        "serve object-generation"
-      ],
-      "providers": [
-        "direct3d"
-      ],
-      "help": "Direct3D-V3: the facebook/dinov3-vith16plus-pretrain-lvd1689m snapshot (default: searched next to the model snapshot)"
+      "target": "gufo3d_hunyuan_provider_hip",
+      "entry": "gufo3d_hunyuan_paint_provider_register"
     }
   ],
   "targets": {
-    "gufo3d_provider": {
+    "gufo3d_hunyuan_provider": {
       "requires": []
     },
-    "gufo3d_xatlas": {
+    "gufo3d_hunyuan_shape_cpu": {
       "requires": []
     },
-    "gufo3d_mesh_print": {
+    "gufo3d_hunyuan_mv_cpu": {
       "requires": []
     },
-    "gufo3d_triposg_cpu": {
+    "gufo3d_hunyuan_paint_cpu": {
       "requires": []
     },
-    "gufo3d_trellis2_cpu": {
+    "gufo3d_hunyuan_runner_stubs": {
       "requires": []
     },
-    "gufo3d_hi3d_cpu": {
-      "requires": []
-    },
-    "gufo3d_hunyuan3d_cpu": {
-      "requires": []
-    },
-    "gufo3d_hunyuan3d_mv_cpu": {
-      "requires": []
-    },
-    "gufo3d_direct3d_v3_cpu": {
-      "requires": []
-    },
-    "gufo3d_runner_stubs": {
-      "requires": []
-    },
-    "gufo3d_mesh_print_ready_test": {
+    "gufo3d_hunyuan_shape_cpu_test": {
       "requires": [
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_alpha_islands_test": {
+    "gufo3d_hunyuan_shape_dump_test": {
       "requires": [
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_mesh_glb_malformed_test": {
+    "gufo3d_hunyuan_mv_cpu_test": {
       "requires": [
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_triposg_marching_cubes_test": {
+    "gufo3d_hunyuan_paint_fill_test": {
       "requires": [
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_triposg_glb_writer_test": {
+    "gufo3d_hunyuan_probe_test": {
       "requires": [
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_triposg_preprocess_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_dinov2_positions_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_dinov2_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_dit_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_vae_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_sdf_grid_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_triposg_thin_sheet_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_sparse_conv_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_scheduler_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_flow_sampler_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_cascade_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_model_description_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_dinov3_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_dit_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_ss_dec_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_preprocess_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_sparse_dec_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_dual_grid_mesh_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_glb_writer_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_mesh_post_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_texture_bake_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_png_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_trellis2_remesh_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hi3d_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hi3d_dump_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hunyuan3d_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hunyuan3d_dump_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hunyuan3d_mv_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_direct3d_v3_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_qi_hip": {
+    "gufo3d_hunyuan_shape": {
       "requires": [
         "hip"
       ]
     },
-    "gufo3d_triposg": {
+    "gufo3d_hunyuan_mv": {
       "requires": [
         "hip"
       ]
     },
-    "gufo3d_trellis2": {
+    "gufo3d_hunyuan_paint": {
       "requires": [
         "hip"
       ]
     },
-    "gufo3d_hi3d": {
+    "gufo3d_hunyuan_provider_hip": {
       "requires": [
         "hip"
       ]
     },
-    "gufo3d_hunyuan3d": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_hunyuan3d_mv": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_direct3d_v3": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_provider_hip": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_hi3d_gpu_test": {
+    "gufo3d_hunyuan_shape_gpu_test": {
       "requires": [
         "hip",
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_hunyuan3d_gpu_test": {
+    "gufo3d_hunyuan_mv_gpu_test": {
       "requires": [
         "hip",
         "testing"
       ],
       "role": "test"
     },
-    "gufo3d_hunyuan3d_mv_gpu_test": {
-      "requires": [
-        "hip",
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_direct3d_v3_gpu_test": {
-      "requires": [
-        "hip",
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_provider_object_runner_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_provider_probe_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_unirig_cpu": {
-      "requires": []
-    },
-    "gufo3d_unirig_cpu_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_unirig_glb_malformed_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_unirig_head_region_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_unirig_skeleton_check_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_unirig": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_unirig_gpu_test": {
-      "requires": [
-        "hip",
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hy3dpaint_cpu": {
-      "requires": []
-    },
-    "gufo3d_hy3dpaint_fill_test": {
-      "requires": [
-        "testing"
-      ],
-      "role": "test"
-    },
-    "gufo3d_hy3dpaint": {
-      "requires": [
-        "hip"
-      ]
-    },
-    "gufo3d_hy3dpaint_gpu_test": {
+    "gufo3d_hunyuan_paint_gpu_test": {
       "requires": [
         "hip",
         "testing"
@@ -511,31 +141,19 @@
   "licenses": [
     "LICENSE",
     "NOTICE",
-    "licenses/clip.txt",
-    "licenses/dinov2.txt",
-    "licenses/dinov3.txt",
-    "licenses/direct3d-v3.txt",
-    "licenses/flexicubes.txt",
-    "licenses/hi3d-authors.txt",
-    "licenses/hi3d-notice.txt",
-    "licenses/hi3d-third-party.txt",
-    "licenses/hi3d.txt",
-    "licenses/hunyuan3d-2.1-notice.txt",
     "licenses/hunyuan3d-2.1.txt",
-    "licenses/hunyuan3d-2.0-notice.txt",
+    "licenses/hunyuan3d-2.1-notice.txt",
     "licenses/hunyuan3d-2.0.txt",
-    "licenses/trellis.txt",
-    "licenses/trellis2.txt",
-    "licenses/triposg.txt",
-    "licenses/unirig.txt",
+    "licenses/hunyuan3d-2.0-notice.txt",
     "licenses/hunyuan3d-paint.txt",
+    "licenses/dinov2.txt",
     "licenses/opencv.txt",
-    "licenses/xatlas.txt",
-    "third_party/xatlas/LICENSE"
+    "licenses/realesrgan.txt",
+    "licenses/basicsr.txt"
   ],
   "docs": {
-    "title": "gufo3d: image to 3D",
-    "inputs": "Converted safetensors (TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hunyuan3D-2mv) or the official Hi3D / Direct3D-V3 snapshots; one image (TRELLIS.2: up to 4 views, Hunyuan3D-2mv: 1..4 views tagged front/left/back/right, Hi3D and Direct3D-V3: plus a coarse GLB) in, GLB or print STL out (POST /v1/3d/generations); Hunyuan3D-2.1 Paint: a GLB and 1..4 reference images in, the same geometry with UVs and baked PBR textures out",
+    "title": "gufo3d_hunyuan: Hunyuan3D shape, multi-view shape and paint (not for the EU, UK and South Korea)",
+    "inputs": "Converted safetensors (Hunyuan3D-2.1 shape, Hunyuan3D-2mv, Hunyuan3D-2.1 Paint); one image (Hunyuan3D-2mv: 1..4 views tagged front/left/back/right) in, GLB or print STL out (POST /v1/3d/generations); Hunyuan3D-2.1 Paint: a GLB and 1..4 reference images in, the same geometry with UVs and baked PBR textures out. The Tencent Hunyuan 3D licences do not apply in the European Union, the United Kingdom and South Korea.",
     "guide": "README.md"
   }
 }

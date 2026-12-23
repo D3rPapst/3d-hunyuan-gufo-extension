@@ -11,6 +11,7 @@
 
 #include "src/models/hunyuan3d/config.hpp"
 #include "src/models/hunyuan3d/mesh_clean.hpp"
+#include "src/models/hunyuan3d/moe.hpp"
 #include "src/models/triposg/mesh_inner.hpp"
 #include "src/models/hunyuan3d/preprocess.hpp"
 #include "src/models/hunyuan3d/sampler.hpp"
@@ -57,7 +58,7 @@ std::unique_ptr<Pipeline> Pipeline::Load(const std::filesystem::path& weights, s
         if (!impl->dino) return nullptr;
     }
     impl->weight_bytes += impl->dino->device_bytes();
-    impl->dit = triposg::DitHip::Create(weights, error, dit_shape());
+    impl->dit = triposg::DitHip::Create(weights, error, dit_shape(), moe_extension_hip());
     if (!impl->dit) return nullptr;
     impl->vae = triposg::VaeHip::Create(weights, error, vae_shape());
     if (!impl->vae) return nullptr;

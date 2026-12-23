@@ -31,6 +31,7 @@
 #include <vector>
 
 #include "src/models/hunyuan3d/config.hpp"
+#include "src/models/hunyuan3d/moe.hpp"
 #include "src/models/hunyuan3d/pipeline.hpp"
 #include "src/models/triposg/dinov2.hpp"
 #include "src/models/triposg/dit.hpp"
@@ -111,7 +112,7 @@ void Dino() {
 void Dit() {
     std::cout << "dit\n";
     std::string error;
-    auto dit = tp::DitHip::Create(weights, &error, hy::dit_shape());
+    auto dit = tp::DitHip::Create(weights, &error, hy::dit_shape(), hy::moe_extension_hip());
     if (!dit) { Expect(false, error); return; }
     const auto x = Load("dit_x"), cond = Load("dino_tokens"), t = Load("dit_t");
     const int tokens = static_cast<int>(x.size() / 64);

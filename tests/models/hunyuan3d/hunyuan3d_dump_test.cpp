@@ -23,6 +23,7 @@
 
 #include "src/models/hunyuan3d/config.hpp"
 #include "src/models/hunyuan3d/mesh_clean.hpp"
+#include "src/models/hunyuan3d/moe.hpp"
 #include "src/models/hunyuan3d/preprocess.hpp"
 #include "src/models/hunyuan3d/sampler.hpp"
 #include "src/models/triposg/dinov2.hpp"
@@ -150,7 +151,7 @@ void Dit() {
     std::cout << "dit\n";
     tp::DitHostWeights w;
     std::string error;
-    if (!tp::DitHostWeights::FromFile(weights, &w, &error, hy::dit_shape())) {
+    if (!tp::DitHostWeights::FromFile(weights, &w, &error, hy::dit_shape(), hy::moe_extension(hy::dit_shape()))) {
         Expect(false, "load DiT: " + error);
         return;
     }

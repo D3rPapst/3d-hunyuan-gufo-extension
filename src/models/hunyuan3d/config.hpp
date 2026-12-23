@@ -84,9 +84,7 @@ inline triposg::DitShape dit_shape() {
     s.norm_eps = 1e-6f;
     s.qk_norm_eps = 1e-6f;
     s.out_norm_eps = 1e-6f;
-    s.moe_layers = 6;
-    s.experts = 8;
-    s.moe_top_k = 2;
+    s.extended_layers = 6;  // MoE feed-forward (moe.hpp: 8 experts, top 2, shared expert)
     return s;
 }
 

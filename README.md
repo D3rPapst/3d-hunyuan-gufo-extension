@@ -92,7 +92,9 @@ attribution text the licence asks for.
 | `hunyuan3d-2.1-paint` | mesh (GLB) + 1-4 reference images → the same mesh with baseColor and metallicRoughness textures | [tencent/Hunyuan3D-2.1](https://huggingface.co/tencent/Hunyuan3D-2.1) (`hunyuan3d-paintpbr-v2-1`) | Tencent Hunyuan 3D 2.1 Community License (**not valid in the EU, UK and South Korea**) | convert yourself, not published |
 
 Converters use the Python standard library and numpy; nothing from a model folder is executed.
-Check the licence territory first.
+Check the licence territory first. The two shape converters reuse `tools/triposg/convert_hf_to_gufo.py`
+of the gufo3d core package: they find it in a gufo3d checkout beside this one, otherwise set
+`GUFO3D_TOOLS` to the `tools` directory of that checkout.
 
 ```powershell
 python -I tools\hunyuan3d\convert_to_gufo.py <Hunyuan3D-2.1>\hunyuan3d-dit-v2-1\model.fp16.ckpt <models>\hunyuan3d-2.1-shape.safetensors

@@ -39,7 +39,28 @@ import os
 import re
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "triposg"))
+def _core_tools_dir():
+    """Finds tools/triposg of the gufo3d core package (convert_hf_to_gufo.py lives there).
+
+    Order: the environment variable GUFO3D_TOOLS (the core package's tools directory), then a
+    tools/triposg next to this package's tools (both packages in one tree), then a checkout of the
+    core package beside this one (gufo3d or 3d-gufo-extension)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    candidates = []
+    env = os.environ.get("GUFO3D_TOOLS")
+    if env:
+        candidates.append(os.path.join(env, "triposg"))
+    candidates.append(os.path.join(here, "..", "triposg"))
+    for name in ("gufo3d", "3d-gufo-extension"):
+        candidates.append(os.path.join(here, "..", "..", "..", name, "tools", "triposg"))
+    for c in candidates:
+        if os.path.isfile(os.path.join(c, "convert_hf_to_gufo.py")):
+            return os.path.normpath(c)
+    sys.exit("convert_to_gufo.py needs tools/triposg/convert_hf_to_gufo.py of the gufo3d core package: "
+             "set GUFO3D_TOOLS to the tools directory of a gufo3d checkout")
+
+
+sys.path.insert(0, _core_tools_dir())
 import convert_hf_to_gufo as tp  # noqa: E402  (SafetensorsIn, Plan, write_safetensors)
 
 np = tp.np

@@ -108,14 +108,20 @@ Per-model notes: [hunyuan3d](docs/models/hunyuan3d.md),
 
 ## Measurements
 
-Measured on gfx1151 under Windows in December 2026 with builds in which these ports were still
-part of the gufo3d package (the same model code; not measured again after the split):
+Benchmarks of this tree (2026-12-24, gfx1151, Windows), per test object:
+[docs/benchmarks/README.md](docs/benchmarks/README.md). In short, mean wall time of one request:
+Hunyuan3D-2.1 shape 169.8 s, Hunyuan3D-2mv with four views 259.7 s, Hunyuan3D-2.1 Paint 154.7 s.
+The turbo variant of Hunyuan3D-2mv is not measured (no weights at hand); it has only been run in
+the CPU checks.
 
-- Hunyuan3D-2.1 shape at 512, seed 42: 623,688 faces, 166 to 169 s.
-- Hunyuan3D-2mv: three views at 512 with 50 steps take 186 s and 8.3 GB of GPU memory. The turbo
-  variant has only been run in the CPU checks.
-- Hunyuan3D-2.1 Paint: 185 to 222 s, 16.6 to 17.2 GB. Texels no view sees are filled from the
-  neighbouring mesh surface (CPU test `gufo3d_hunyuan.paint_fill`).
+After the split the same requests were sent to the worker from before the split and to one built
+from this tree: the Hunyuan3D-2.1 shape gave a bit-identical file; the paint results differ
+slightly between two starts of the same worker already (PSNR 50 to 51 dB), before and after alike.
+
+Earlier figures, from builds in which these ports were still part of the gufo3d package:
+Hunyuan3D-2.1 shape at 512, seed 42: 623,688 faces in the test program of that time, 166 to 169 s; Hunyuan3D-2mv
+with three views: 186 s and 8.3 GB of GPU memory; Paint: 185 to 222 s, 16.6 to 17.2 GB. Texels no
+view sees are filled from the neighbouring mesh surface (CPU test `gufo3d_hunyuan.paint_fill`).
 
 ## Layout
 

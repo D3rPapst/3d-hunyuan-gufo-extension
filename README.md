@@ -24,7 +24,7 @@ experimental `object_generation` capability (`gufo serve object-generation`,
 | Item | Value |
 | --- | --- |
 | Name | `gufo3d_hunyuan`: providers `hunyuan3d`, `hunyuan3d_mv`, `hy3dpaint` (capability `object_generation`, experimental) |
-| Needs | the `gufo3d` package 0.4.0 (`"depends": ["gufo3d"]`), compiled into the same Gufo; gufo3d has its own licence, including a Hi3D part (see [Build](#build)) |
+| Needs | the `gufo3d` package 0.4.0 at revision `83718ba55be33e78f2eda447a7ca47d60c4452dc` (`"depends": ["gufo3d"]`), compiled into the same Gufo; gufo3d has its own licence, including a Hi3D part (see [Build](#build)) |
 | Extension API | `>= 0.3.82` |
 | Platforms | windows (AMD Strix Halo, `gfx1151`); Linux untested, not claimed |
 | Weights | converted safetensors, not bundled, not published (see [Models](#models)) |
@@ -34,11 +34,18 @@ experimental `object_generation` capability (`gufo serve object-generation`,
 
 This package cannot be installed on its own. It uses the TripoSG classes, the BF16 HIP runtime, the
 GLB reader, xatlas and the object runner of `gufo3d` through that package's `gufo::gufo3d_*`
-exports, so both have to be compiled into Gufo together:
+exports, so both have to be compiled into Gufo together.
+
+**The gufo3d revision this package needs** is
+[`83718ba55be33e78f2eda447a7ca47d60c4452dc`](https://github.com/D3rPapst/3d-gufo-extension/commit/83718ba55be33e78f2eda447a7ca47d60c4452dc)
+(gufo3d 0.4.0, tag `v0.4.0-core`). The package is built and tested against exactly that tree. Its
+headers and `gufo::gufo3d_*` targets are not a stable interface: another gufo3d revision may not
+compile with this package, so check out that commit.
 
 ```powershell
+git -C D:/path/to/3d-gufo-extension checkout 83718ba55be33e78f2eda447a7ca47d60c4452dc
 cmake --preset windows-release -DBUILD_TESTING=ON "-DGUFO_EXTENSIONS=gufo3d;gufo3d_hunyuan" "-DGUFO_EXTENSION_DIRS=D:/path/to/3d-gufo-extension;D:/path/to/gufo3d-hunyuan"
-cmake --build build/windows-release --target gufo gufo3d_hunyuan_shape_cpu_test gufo3d_hunyuan_mv_cpu_test gufo3d_hunyuan_paint_fill_test gufo3d_hunyuan_probe_test
+cmake --build build/windows-release --target gufo gufo3d_hunyuan_shape_cpu_test gufo3d_hunyuan_shape_preprocess_test gufo3d_hunyuan_mv_cpu_test gufo3d_hunyuan_paint_fill_test gufo3d_hunyuan_probe_test
 ctest --test-dir build/windows-release -L gufo3d_hunyuan --output-on-failure
 ```
 
@@ -124,6 +131,26 @@ Earlier figures, from builds in which these ports were still part of the gufo3d 
 Hunyuan3D-2.1 shape at 512, seed 42: 623,688 faces in the test program of that time, 166 to 169 s; Hunyuan3D-2mv
 with three views: 186 s and 8.3 GB of GPU memory; Paint: 185 to 222 s, 16.6 to 17.2 GB. Texels no
 view sees are filled from the neighbouring mesh surface (CPU test `gufo3d_hunyuan.paint_fill`).
+
+## Release notes
+
+**After 0.4.0 (not released yet).** Needs gufo3d at revision
+`83718ba55be33e78f2eda447a7ca47d60c4452dc`.
+
+- Fixed: the image preprocessing of `hunyuan3d` and `hunyuan3d_mv` wrote past an empty buffer when
+  the visible area of the request image was so thin that its scaled size had zero rows (for
+  example two full rows of a 1000 x 1000 image). Such an image is now rejected with
+  "input image is too thin", in both directions, as the reference does (`cv2.resize` does not take
+  an empty target size). The resize functions return nothing for an empty source or target size.
+- New limit: the longer side of a request image may be at most 16384 pixels for these two models.
+  The preprocessing builds a square of that side, which was unbounded before.
+- New CPU test `gufo3d_hunyuan.shape_preprocess`: thin shapes in both directions, one visible
+  pixel, empty and full alpha planes, long images.
+- The benchmark files were measured before this fix (commit `2f01c5e3`); it changes input checks
+  only, no network, sampling or decoding code.
+
+**0.4.0.** First release as a package of its own. Needs gufo3d 0.4.0 at revision
+`83718ba55be33e78f2eda447a7ca47d60c4452dc`.
 
 ## Layout
 

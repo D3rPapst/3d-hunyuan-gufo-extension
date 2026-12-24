@@ -119,6 +119,8 @@ endfunction()
 
 gufo3d_hunyuan_test(gufo3d_hunyuan_shape_cpu_test tests/models/hunyuan3d/hunyuan3d_cpu_test.cpp
   "gufo3d_hunyuan_shape_cpu;gufo::gufo3d_triposg_cpu")
+gufo3d_hunyuan_test(gufo3d_hunyuan_shape_preprocess_test tests/models/hunyuan3d/hunyuan3d_preprocess_test.cpp
+  gufo3d_hunyuan_shape_cpu)
 gufo3d_hunyuan_test(gufo3d_hunyuan_shape_dump_test tests/models/hunyuan3d/hunyuan3d_dump_test.cpp
   "gufo3d_hunyuan_shape_cpu;gufo::gufo3d_triposg_cpu")
 gufo3d_hunyuan_test(gufo3d_hunyuan_mv_cpu_test tests/models/hunyuan3d_mv/hunyuan3d_mv_cpu_test.cpp

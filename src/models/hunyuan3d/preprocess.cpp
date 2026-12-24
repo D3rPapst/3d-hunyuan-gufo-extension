@@ -85,17 +85,25 @@ void cubic_coeffs(float x, float* c) {
     c[3] = 1.f - c[0] - c[1] - c[2];
 }
 
+// Every resize takes its sizes from the caller; an empty source or target has no result.
+bool valid_resize(const void* src, int sw, int sh, int cn, int dw, int dh) {
+    return src != nullptr && sw > 0 && sh > 0 && cn > 0 && dw > 0 && dh > 0;
+}
+
 }  // namespace
 
 std::vector<std::uint8_t> resize_area_u8(const std::uint8_t* src, int sw, int sh, int cn, int dw, int dh) {
+    if (!valid_resize(src, sw, sh, cn, dw, dh)) return {};
     const double sx = static_cast<double>(sw) / dw, sy = static_cast<double>(sh) / dh;
     if (sx < 1 || sy < 1) return resize_area_up(src, sw, sh, cn, dw, dh);
     const std::vector<AreaTab> xtab = area_tab(sw, dw, sx), ytab = area_tab(sh, dh, sy);
     std::vector<std::uint8_t> out(static_cast<std::size_t>(dw) * dh * cn);
     const std::size_t row = static_cast<std::size_t>(dw) * cn;
     std::vector<float> buf(row), sum(row, 0.f);
-    int prev = ytab.empty() ? 0 : ytab[0].di;
+    if (xtab.empty() || ytab.empty()) return {};
+    int prev = ytab[0].di;
     auto flush = [&](int dy) {
+        if (dy < 0 || dy >= dh) return;
         for (std::size_t i = 0; i < row; ++i) out[static_cast<std::size_t>(dy) * row + i] = saturate_round(sum[i]);
     };
     for (const AreaTab& yt : ytab) {
@@ -117,6 +125,7 @@ std::vector<std::uint8_t> resize_area_u8(const std::uint8_t* src, int sw, int sh
 }
 
 std::vector<std::uint8_t> resize_cubic_u8(const std::uint8_t* src, int sw, int sh, int cn, int dw, int dh) {
+    if (!valid_resize(src, sw, sh, cn, dw, dh)) return {};
     constexpr int kScale = 2048;  // INTER_RESIZE_COEF_SCALE
     auto table = [](int ssize, int dsize, std::vector<int>* ofs, std::vector<short>* coef) {
         const double scale = static_cast<double>(ssize) / dsize;
@@ -170,6 +179,7 @@ std::vector<std::uint8_t> resize_cubic_u8(const std::uint8_t* src, int sw, int s
 }
 
 std::vector<float> resize_bilinear_aa(const float* src, int channels, int sh, int sw, int dh, int dw) {
+    if (!valid_resize(src, sw, sh, channels, dw, dh)) return {};
     struct Taps {
         std::vector<int> start, count;
         std::vector<float> w;  // count weights per output, padded to `stride`
@@ -231,8 +241,15 @@ std::vector<float> resize_bilinear_aa(const float* src, int channels, int sh, in
 }
 
 bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocessed* out, std::string* error) {
-    if (!rgba || width <= 0 || height <= 0) {
+    if (!rgba || !out || width <= 0 || height <= 0) {
         if (error) *error = "empty image";
+        return false;
+    }
+    // The recentred square has the longer input side: bound it before anything is allocated.
+    if (std::max(width, height) > kMaxImageSide) {
+        if (error)
+            *error = "input image is too large (" + std::to_string(width) + " x " + std::to_string(height) + ", longer side at most " +
+                     std::to_string(kMaxImageSide) + ")";
         return false;
     }
     // 1. recenter
@@ -252,6 +269,14 @@ bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocess
     const int desired = static_cast<int>(size * (1.0 - 0.15));  // Python: int(size * (1 - border_ratio))
     const double scale = static_cast<double>(desired) / std::max(h, w);
     const int h2 = static_cast<int>(h * scale), w2 = static_cast<int>(w * scale);
+    // A very thin visible area scales to zero rows or columns. The reference stops there too
+    // (cv2.resize does not take an empty target size), so this is an error and not a clamp.
+    if (h2 <= 0 || w2 <= 0 || h2 > size || w2 > size) {
+        if (error)
+            *error = "input image is too thin (the visible area of " + std::to_string(w) + " x " + std::to_string(h) +
+                     " pixels scales to " + std::to_string(w2) + " x " + std::to_string(h2) + ")";
+        return false;
+    }
     const int x2 = (size - h2) / 2, y2 = (size - w2) / 2;
     std::vector<std::uint8_t> crop(static_cast<std::size_t>(h) * w * 4);
     for (int r = 0; r < h; ++r)
@@ -259,6 +284,10 @@ bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocess
                   rgba + (static_cast<std::size_t>(x_min + r) * width + y_min + w) * 4,
                   crop.begin() + static_cast<std::ptrdiff_t>(r) * w * 4);
     const std::vector<std::uint8_t> scaled = resize_area_u8(crop.data(), w, h, 4, w2, h2);
+    if (scaled.size() != static_cast<std::size_t>(w2) * h2 * 4) {
+        if (error) *error = "input image could not be scaled";
+        return false;
+    }
     out->recentered_size = size;
     out->recentered.assign(static_cast<std::size_t>(size) * size * 3, 255);  // alpha 0 -> white
     for (int r = 0; r < h2; ++r)
@@ -275,6 +304,10 @@ bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocess
     // 2. cv2 INTER_CUBIC to 512
     const int S = Config::processor_size;
     out->rgb512 = resize_cubic_u8(out->recentered.data(), size, size, 3, S, S);
+    if (out->rgb512.size() != static_cast<std::size_t>(S) * S * 3) {
+        if (error) *error = "input image could not be scaled";
+        return false;
+    }
     // 3. [-1, 1] -> [0, 1] -> 518 bilinear AA -> normalise
     std::vector<float> chw(static_cast<std::size_t>(3) * S * S);
     for (int c = 0; c < 3; ++c)
@@ -284,6 +317,10 @@ bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocess
         }
     const int D = Config::image_size;
     out->pixels = resize_bilinear_aa(chw.data(), 3, S, S, D, D);
+    if (out->pixels.size() != static_cast<std::size_t>(3) * D * D) {
+        if (error) *error = "input image could not be scaled";
+        return false;
+    }
     const float mean[3] = {0.485f, 0.456f, 0.406f}, stdv[3] = {0.229f, 0.224f, 0.225f};
     for (int c = 0; c < 3; ++c)
         for (int i = 0; i < D * D; ++i) {

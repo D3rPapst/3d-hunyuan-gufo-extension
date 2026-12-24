@@ -25,9 +25,17 @@ struct Preprocessed {
     int bbox[4] = {0, 0, 0, 0};         // x, y, w, h of the alpha > 0 region (exclusive max)
 };
 
-// rgba: packed RGBA8, row-major. False (with *error) for an empty alpha plane.
+// Longest input side preprocess_rgba takes. The recentred square has that side, so this bounds
+// its memory (16384 * 16384 * 3 bytes) for images that are very long in one direction.
+inline constexpr int kMaxImageSide = 16384;
+
+// rgba: packed RGBA8, row-major, width * height * 4 bytes. False (with *error) for an empty alpha
+// plane, for a visible area so thin that it scales to zero rows or columns (the reference fails
+// there as well: cv2.resize rejects an empty target size) and for a side above kMaxImageSide.
 bool preprocess_rgba(const std::uint8_t* rgba, int width, int height, Preprocessed* out, std::string* error);
 
+// The three resize functions return an empty vector, and touch no memory, when the source is null
+// or any size or channel count is not positive.
 // cv2.resize(..., INTER_AREA) for uint8 images with `channels` interleaved channels.
 std::vector<std::uint8_t> resize_area_u8(const std::uint8_t* src, int width, int height, int channels, int out_width,
                                          int out_height);

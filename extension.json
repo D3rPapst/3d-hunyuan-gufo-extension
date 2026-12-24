@@ -72,6 +72,12 @@
       ],
       "role": "test"
     },
+    "gufo3d_hunyuan_shape_preprocess_test": {
+      "requires": [
+        "testing"
+      ],
+      "role": "test"
+    },
     "gufo3d_hunyuan_shape_dump_test": {
       "requires": [
         "testing"

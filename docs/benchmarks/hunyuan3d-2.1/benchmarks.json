@@ -64,15 +64,16 @@
       "notes": [
         "Inputs: the bench3d objects, three procedural scenes (cup, stool, figure) rendered to 1024x1024 RGBA; this model gets one RGBA image.",
         "Default request of the model, seed 42. One warm-up request is not counted; then one timed request per object on the warm server.",
-        "wall_s is the mean over the 3 measured objects (cup 210.5 s, stool 161.8 s, figure 137.1 s): client wall time from POST until the result file is downloaded (status polled every 0.5 s). The time depends strongly on the object.",
+        "wall_s is the mean over the 3 measured objects (cup 213.2 s, stool 162.9 s, figure 137.9 s): client wall time from POST until the result file is downloaded (status polled every 0.5 s). The time depends strongly on the object.",
         "peak_resident_bytes is the highest sample over the timed requests of the server process's private working set plus its GPU process memory (Windows counters, dedicated + shared usage), sampled about every 1.3 s. On this integrated GPU both draw on the same system memory and may overlap, so the sum can overstate the footprint.",
-        "Loading time is not measured: the worker answers its readiness probe before the weights are on the GPU, so launch-to-ready (0.5 to 9 s here) does not show the loading."
+        "Loading time is not measured: the worker answers its readiness probe before the weights are on the GPU, so launch-to-ready (0.5 to 9 s here) does not show the loading.",
+        "The gufo3d_hunyuan revision named for this run (2f01c5e3182bbc4451cec5d265c305ed23b03584) is the tree the run was made from. The binary was built from 371a98a6296d867106585711189c2de5661cff39; the two trees differ only in two Python weight converters (tools/hunyuan3d/convert_to_gufo.py, tools/hunyuan3d_mv/convert_to_gufo.py), README.md and the benchmark files under docs/benchmarks. No C++ source and no build file differs."
       ],
       "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
       "extension": {
         "name": "gufo3d_hunyuan",
         "version": "0.4.0",
-        "revision": "371a98a6296d867106585711189c2de5661cff39"
+        "revision": "2f01c5e3182bbc4451cec5d265c305ed23b03584"
       }
     }
   },
@@ -99,10 +100,10 @@
           "status": "measured",
           "metrics": {
             "wall_s": {
-              "value": 169.8,
+              "value": 171.3,
               "n": 3,
               "digits": 1,
-              "sd": 37.374499
+              "sd": 38.334404
             }
           },
           "run": "gufo-2026-12-24-2033813b-bench3d"
@@ -149,7 +150,7 @@
           "status": "measured",
           "metrics": {
             "peak_resident_bytes": {
-              "value": 12531400704,
+              "value": 12531294208,
               "n": 3,
               "digits": 0
             }

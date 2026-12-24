@@ -112,9 +112,9 @@ Per-model notes: [hunyuan3d](docs/models/hunyuan3d.md),
 
 Benchmarks of this tree (2026-12-24, gfx1151, Windows), per test object:
 [docs/benchmarks/README.md](docs/benchmarks/README.md). In short, mean wall time of one request:
-Hunyuan3D-2.1 shape 169.8 s, Hunyuan3D-2mv with four views 259.7 s, Hunyuan3D-2.1 Paint 154.7 s.
-The turbo variant of Hunyuan3D-2mv is not measured (no weights at hand); it has only been run in
-the CPU checks.
+Hunyuan3D-2.1 shape 171.3 s, Hunyuan3D-2mv with four views 260.9 s, its turbo variant 69.2 s,
+Hunyuan3D-2.1 Paint 156.3 s. The turbo variant is measured there for time and memory only; the
+quality of its results was not assessed.
 
 After the split the same requests were sent to the worker from before the split and to one built
 from this tree: the Hunyuan3D-2.1 shape gave a bit-identical file; the paint results differ

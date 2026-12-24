@@ -1,0 +1,164 @@
+{
+  "schema": "gufo-benchmarks/2",
+  "model": {
+    "id": "hunyuan3d-2mv-turbo",
+    "name": "Hunyuan3D-2mv turbo (gufo3d_hunyuan extension)",
+    "short": "Hunyuan3D-2mv turbo",
+    "category": "3d",
+    "class": "studio",
+    "summary": "Tencent Hunyuan3D-2mv turbo (distilled) multi-view shape model, tagged views to a closed 3D shape, served through `gufo serve object-generation` by the gufo3d_hunyuan extension on Windows.",
+    "format": "BF16 + FP32 safetensors",
+    "variants": {
+      "default": {
+        "label": "Hunyuan3D-2mv turbo"
+      }
+    }
+  },
+  "hosts": {
+    "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "Clang 23.0.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 20,
+      "gpuDriver": "AMD display driver",
+      "gpuName": "AMD Radeon(TM) 8060S Graphics",
+      "gpuPciId": "unavailable",
+      "kernelRelease": "10.0.26300",
+      "memoryTotalBytes": 16801140736,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "10.0.0",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject"
+    }
+  },
+  "runs": {
+    "gufo-2026-12-24-2033813b-bench3d": {
+      "engine": "gufo",
+      "version": "2033813bea1aae7341e2d35cfe04887e0b041e3b",
+      "dirty": false,
+      "date": "2026-12-24",
+      "build": "windows-release",
+      "command": [
+        "gufo",
+        "serve",
+        "object-generation",
+        "--model",
+        "hunyuan3d-2mv-turbo.safetensors",
+        "--served-model-name",
+        "hunyuan3d-2mv-turbo",
+        "--root",
+        "media-jobs",
+        "--max-request-bytes",
+        "134217728"
+      ],
+      "notes": [
+        "Inputs: the bench3d objects, three procedural scenes (cup, stool, figure) rendered to 1024x1024 RGBA; this model gets four orthographic RGBA views (front, left, back, right).",
+        "Default request of the model, seed 42. One warm-up request is not counted; then one timed request per object on the warm server.",
+        "wall_s is the mean over the 3 measured objects (cup 108.0 s, stool 61.4 s, figure 38.2 s): client wall time from POST until the result file is downloaded (status polled every 0.5 s). The time depends strongly on the object.",
+        "peak_resident_bytes is the highest sample over the timed requests of the server process's private working set plus its GPU process memory (Windows counters, dedicated + shared usage), sampled about every 1.3 s. On this integrated GPU both draw on the same system memory and may overlap, so the sum can overstate the footprint.",
+        "Loading time is not measured: the worker answers its readiness probe before the weights are on the GPU, so launch-to-ready (0.5 to 9 s here) does not show the loading.",
+        "The turbo variant is measured here for time and memory only (default request: 5 steps); the quality of its results was not assessed.",
+        "The gufo3d_hunyuan revision named for this run (2f01c5e3182bbc4451cec5d265c305ed23b03584) is the tree the run was made from. The binary was built from 371a98a6296d867106585711189c2de5661cff39; the two trees differ only in two Python weight converters (tools/hunyuan3d/convert_to_gufo.py, tools/hunyuan3d_mv/convert_to_gufo.py), README.md and the benchmark files under docs/benchmarks. No C++ source and no build file differs."
+      ],
+      "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
+      "extension": {
+        "name": "gufo3d_hunyuan",
+        "version": "0.4.0",
+        "revision": "2f01c5e3182bbc4451cec5d265c305ed23b03584"
+      }
+    }
+  },
+  "suites": [
+    {
+      "id": "single-request",
+      "title": "One asset",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "preset"
+      ],
+      "metrics": [
+        "wall_s"
+      ],
+      "description": "One request per bench3d object (cup, stool, figure) with the model's default settings and seed 42; the mean over these objects.",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "preset": "default"
+          },
+          "status": "measured",
+          "metrics": {
+            "wall_s": {
+              "value": 69.2,
+              "n": 3,
+              "digits": 1,
+              "sd": 35.56735
+            }
+          },
+          "run": "gufo-2026-12-24-2033813b-bench3d"
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading time",
+      "fixed": {},
+      "axes": [
+        "model_variant"
+      ],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "model_variant": "default"
+          },
+          "status": "todo",
+          "reason": "The worker reports ready before the weights are on the GPU; launch-to-ready does not measure loading."
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Peak memory",
+      "fixed": {},
+      "axes": [
+        "preset"
+      ],
+      "metrics": [
+        "peak_resident_bytes"
+      ],
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "preset": "default"
+          },
+          "status": "measured",
+          "metrics": {
+            "peak_resident_bytes": {
+              "value": 9869926400,
+              "n": 3,
+              "digits": 0
+            }
+          },
+          "run": "gufo-2026-12-24-2033813b-bench3d"
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,8 @@ shape model of Tencent Hunyuan3D-2mv (provider `hunyuan3d_mv`):
 The variant is stored in the converted file (`gufo.hunyuan3d_mv.variant`); one server runs one file.
 
 Part of gufo3d_hunyuan (first shipped in the gufo3d 0.4.0 worker). gufo-studio-windows 2.2.32 offers the normal variant; the turbo variant has
-only been run in the CPU checks.
+run in the CPU checks and in the benchmark ([docs/benchmarks](../benchmarks/README.md): time and
+memory only, the quality of its results was not assessed).
 
 ## Request
 

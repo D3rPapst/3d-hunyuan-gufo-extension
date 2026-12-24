@@ -45,7 +45,7 @@ std::unique_ptr<Dino> Dino::Create(const std::filesystem::path& file, gpu::Conte
     // interpolated position table (host)
     const std::size_t n_pos = 1 + kSrcGrid * kSrcGrid;
     std::vector<float> table(n_pos * kDim);
-    hi3d::gpu::download_bytes(table.data(), d->w_.vec("embeddings.position_embeddings"), table.size() * 4);
+    hipops::download_bytes(table.data(), d->w_.vec("embeddings.position_embeddings"), table.size() * 4);
     std::vector<int> idx;
     std::vector<float> wt;
     axis(kSrcGrid, kGrid, idx, wt);
@@ -85,11 +85,11 @@ void Dino::encode(const std::vector<float>& pixels, float* out) {
     const bool f32 = std::getenv("HY3DPAINT_ATTN_F32") && *std::getenv("HY3DPAINT_ATTN_F32") == '1';
     for (int l = 0; l < kLayers; ++l) {
         const std::string p = "encoder.layer." + std::to_string(l);
-        hi3d::gpu::layer_norm(x.data(), int(N), kDim, w_.vec(p + ".norm1.weight"), w_.vec(p + ".norm1.bias"), 1e-6f, n.data());
-        hi3d::gpu::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.query"), q.data());
-        hi3d::gpu::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.key"), k.data());
-        hi3d::gpu::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.value"), v.data());
-        hi3d::gpu::AttentionArgs a;
+        hipops::layer_norm(x.data(), int(N), kDim, w_.vec(p + ".norm1.weight"), w_.vec(p + ".norm1.bias"), 1e-6f, n.data());
+        hipops::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.query"), q.data());
+        hipops::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.key"), k.data());
+        hipops::linear(c, n.data(), int(N), w_.lin(p + ".attention.attention.value"), v.data());
+        hipops::AttentionArgs a;
         a.q = q.data();
         a.k = k.data();
         a.v = v.data();
@@ -101,16 +101,16 @@ void Dino::encode(const std::vector<float>& pixels, float* out) {
         a.scale = 0.125f;
         a.half = !f32;
         a.fused64 = true;
-        hi3d::gpu::attention(c, a);
-        hi3d::gpu::linear(c, o.data(), int(N), w_.lin(p + ".attention.output.dense"), t.data());
-        hi3d::gpu::add_gated(x.data(), t.data(), x.size(), kDim, w_.vec(p + ".layer_scale1.lambda1"));
-        hi3d::gpu::layer_norm(x.data(), int(N), kDim, w_.vec(p + ".norm2.weight"), w_.vec(p + ".norm2.bias"), 1e-6f, n.data());
-        hi3d::gpu::linear(c, n.data(), int(N), w_.lin(p + ".mlp.weights_in"), h.data());
+        hipops::attention(c, a);
+        hipops::linear(c, o.data(), int(N), w_.lin(p + ".attention.output.dense"), t.data());
+        hipops::add_gated(x.data(), t.data(), x.size(), kDim, w_.vec(p + ".layer_scale1.lambda1"));
+        hipops::layer_norm(x.data(), int(N), kDim, w_.vec(p + ".norm2.weight"), w_.vec(p + ".norm2.bias"), 1e-6f, n.data());
+        hipops::linear(c, n.data(), int(N), w_.lin(p + ".mlp.weights_in"), h.data());
         gpu::swiglu(h.data(), N, 4096, g.data());
-        hi3d::gpu::linear(c, g.data(), int(N), w_.lin(p + ".mlp.weights_out"), t.data());
-        hi3d::gpu::add_gated(x.data(), t.data(), x.size(), kDim, w_.vec(p + ".layer_scale2.lambda1"));
+        hipops::linear(c, g.data(), int(N), w_.lin(p + ".mlp.weights_out"), t.data());
+        hipops::add_gated(x.data(), t.data(), x.size(), kDim, w_.vec(p + ".layer_scale2.lambda1"));
     }
-    hi3d::gpu::layer_norm(x.data(), int(N), kDim, w_.vec("layernorm.weight"), w_.vec("layernorm.bias"), 1e-6f, out);
+    hipops::layer_norm(x.data(), int(N), kDim, w_.vec("layernorm.weight"), w_.vec("layernorm.bias"), 1e-6f, out);
 }
 
 }  // namespace gufo::hy3dpaint

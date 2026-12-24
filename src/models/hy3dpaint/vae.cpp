@@ -47,11 +47,11 @@ void Vae::attention(gpu::F32& x, int B, int HW, int C, const std::string& n) {
     gpu::F32 t(N * C), q(N * C), k(N * C), v(N * C), o(N * C);
     gpu::group_norm(x.data(), B, HW, C, 32, w_.vec(n + ".group_norm.weight"), w_.vec(n + ".group_norm.bias"), 1e-6f, false,
                     t.data());
-    hi3d::gpu::linear(*c_, t.data(), int(N), w_.lin(n + ".query"), q.data());
-    hi3d::gpu::linear(*c_, t.data(), int(N), w_.lin(n + ".key"), k.data());
-    hi3d::gpu::linear(*c_, t.data(), int(N), w_.lin(n + ".value"), v.data());
+    hipops::linear(*c_, t.data(), int(N), w_.lin(n + ".query"), q.data());
+    hipops::linear(*c_, t.data(), int(N), w_.lin(n + ".key"), k.data());
+    hipops::linear(*c_, t.data(), int(N), w_.lin(n + ".value"), v.data());
     for (int b = 0; b < B; ++b) {
-        hi3d::gpu::AttentionArgs a;
+        hipops::AttentionArgs a;
         const std::size_t off = std::size_t(b) * HW * C;
         a.q = q.data() + off;
         a.k = k.data() + off;
@@ -63,9 +63,9 @@ void Vae::attention(gpu::F32& x, int B, int HW, int C, const std::string& n) {
         a.d = C;
         a.scale = 1.f / std::sqrt(float(C));
         a.half = !attn_f32();
-        hi3d::gpu::attention(*c_, a);
+        hipops::attention(*c_, a);
     }
-    hi3d::gpu::linear(*c_, o.data(), int(N), w_.lin(n + ".proj_attn"), x.data(), true);   // + residual
+    hipops::linear(*c_, o.data(), int(N), w_.lin(n + ".proj_attn"), x.data(), true);   // + residual
 }
 
 void Vae::encode_moments(const float* xin, int B, int H, int W, float* moments) {
@@ -92,7 +92,7 @@ void Vae::encode_moments(const float* xin, int B, int H, int W, float* moments) 
                     1e-6f, true, t.data());
     gpu::F32 m(std::size_t(B) * H * W * 8);
     gpu::conv2d(*c_, t.data(), B, H, W, C, w_.lin("encoder.conv_out"), 3, 1, 1, m.data());
-    hi3d::gpu::linear(*c_, m.data(), B * H * W, w_.lin("quant_conv"), moments);
+    hipops::linear(*c_, m.data(), B * H * W, w_.lin("quant_conv"), moments);
 }
 
 void Vae::encode(const float* x, int B, int H, int W, float* z) {
@@ -108,7 +108,7 @@ void Vae::decode(const float* zin, int B, int h, int w, float* out) {
     gpu::F32 z(n * 4), z2(n * 4);
     gpu::copy(z.data(), zin, n * 4);
     gpu::scale(z.data(), 1.f / kScale, n * 4);
-    hi3d::gpu::linear(*c_, z.data(), int(n), w_.lin("post_quant_conv"), z2.data());
+    hipops::linear(*c_, z.data(), int(n), w_.lin("post_quant_conv"), z2.data());
     int H = h, W = w, C = 512;
     gpu::F32 x(n * 512);
     gpu::conv2d(*c_, z2.data(), B, H, W, 4, w_.lin("decoder.conv_in"), 3, 1, 1, x.data());

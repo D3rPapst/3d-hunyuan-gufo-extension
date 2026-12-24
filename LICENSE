@@ -48,9 +48,13 @@ WEIGHTS OR THEIR OUTPUT (SECTION 5(c) OF EACH AGREEMENT).
    written for this package.
 
 This package builds on the separate package gufo3d and links its libraries; gufo3d has its own
-licence (MIT with a Hi3D part and other exceptions, see its LICENSE). The paint port uses the
-general HIP helpers under src/models/hi3d of gufo3d, which that package places under the Hi3D
-Open License Agreement Version 1.0.
+licence (see its LICENSE). What this package includes and links from gufo3d is under the MIT
+License there (the TripoSG classes, the BF16 HIP runtime, the general HIP building blocks of
+src/core/hip, the GLB reader, the PNG writer, the object runner; xatlas is MIT, the Lewiner
+marching cubes BSD-3-Clause). It includes and calls no file of gufo3d's Hi3D port
+(src/models/hi3d, Hi3D Open License Agreement Version 1.0). A gufo built from both packages
+still contains that Hi3D port as gufo3d's own provider, and whoever distributes such a build
+has to meet gufo3d's licence for it.
 
 Model weights are not part of this repository; the Hunyuan3D weights are under the same Tencent
 agreements.

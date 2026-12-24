@@ -1,26 +1,26 @@
 // Hunyuan3D-2.1 Paint: dense 2D image operators on HIP for the UNet, VAE, DINOv2 and RealESRGAN,
-// on top of the Hi3D building blocks (device arrays, rocBLAS / hipBLASLt GEMM with F16 weights and
+// on top of the general HIP building blocks of the gufo3d package (src/core/hip/ops.hpp: (device arrays, rocBLAS / hipBLASLt GEMM with F16 weights and
 // F32 accumulation, dense attention). Activations are F32, NHWC ([B, H, W, C] = rows of C).
 //   * conv2d: im2col straight into F16 (row blocks of <= 256 MiB) + GEMM on the converted
 //     [kh * kw * Ci, Co] weights; optional nearest 2x upsampling of the input inside the gather,
 //   * GroupNorm (+ SiLU) per image and group, two-pass mean / variance in F32,
 //   * GEGLU, 3D RoPE (Hunyuan's PoseRoPE, interleaved pairs), column selections, small
 //     element-wise helpers.
-// Errors throw std::runtime_error (like hi3d::gpu); the model classes catch them.
+// Errors throw std::runtime_error (like hipops); the model classes catch them.
 // Written with AI assistance (Claude Code), 2026-12-20.
 #pragma once
 
 #include <cstddef>
 #include <cstdint>
 
-#include "src/models/hi3d/hip_ops.hpp"
+#include "src/core/hip/ops.hpp"
 
 namespace gufo::hy3dpaint::gpu {
 
-using hi3d::gpu::Context;
-using hi3d::gpu::F32;
-using hi3d::gpu::I32;
-using hi3d::gpu::Linear;
+using hipops::Context;
+using hipops::F32;
+using hipops::I32;
+using hipops::Linear;
 
 // y[B, Ho, Wo, Co] = conv(x[B, H, W, Ci]); l.in = k * k * Ci, l.out = Co. up2: the input is read as
 // its nearest 2x upsampling (H, W are the sizes before upsampling). pad_end >= 0: different padding at

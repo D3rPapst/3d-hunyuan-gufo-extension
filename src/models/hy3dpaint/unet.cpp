@@ -22,7 +22,7 @@ bool attn_f32() {
 
 void attend(gpu::Context& c, const float* q, int qs, const float* k, const float* v, int kvs, float* out, int os, int tq,
             int tk, int heads) {
-    hi3d::gpu::AttentionArgs a;
+    hipops::AttentionArgs a;
     a.q = q;
     a.q_stride = qs;
     a.k = k;
@@ -37,11 +37,11 @@ void attend(gpu::Context& c, const float* q, int qs, const float* k, const float
     a.scale = 0.125f;
     a.half = !attn_f32();
     a.fused64 = true;   // fused WMMA kernel (online softmax, no score buffer); HI3D_ATTN=gemm: GEMM path
-    hi3d::gpu::attention(c, a);
+    hipops::attention(c, a);
 }
 
 void lin(gpu::Context& c, const float* x, std::size_t m, const gpu::Linear& l, float* y, bool acc = false) {
-    hi3d::gpu::linear(c, x, static_cast<int>(m), l, y, acc);
+    hipops::linear(c, x, static_cast<int>(m), l, y, acc);
 }
 
 // diffusers Timesteps(320, flip_sin_to_cos=True, downscale_freq_shift=0) in F32.
@@ -84,7 +84,7 @@ void Unet::resnet(Run& r, gpu::F32& x, int B, int H, int W, int& C, const std::s
     gpu::conv2d(*c_, t.data(), B, H, W, C, c1, 3, 1, 1, h.data());
     gpu::F32 tv(Co);
     lin(*c_, temb, 1, w_.lin(n + ".time_emb_proj"), tv.data());
-    hi3d::gpu::add_vector(h.data(), tv.data(), h.size(), Co);
+    hipops::add_vector(h.data(), tv.data(), h.size(), Co);
     gpu::F32 t2(B * HW * Co);
     gpu::group_norm(h.data(), B, int(HW), Co, 32, w_.vec(n + ".norm2.weight"), w_.vec(n + ".norm2.bias"), 1e-5f, true, t2.data());
     if (w_.has(n + ".conv_shortcut")) {
@@ -106,7 +106,7 @@ void Unet::block(Run& r, gpu::F32& hs, int HW, int C, const std::string& t, cons
     const int heads = C / 64;
     const std::string tb = t + (r.dual ? ".transformer" : ".transformer");
     gpu::F32 n1(N * C);
-    hi3d::gpu::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm1.weight"), w_.vec(tb + ".norm1.bias"), 1e-5f, n1.data());
+    hipops::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm1.weight"), w_.vec(tb + ".norm1.bias"), 1e-5f, n1.data());
     gpu::F32 q(N * C), k(N * C), v(N * C), o(N * C);
     if (r.dual) {
         // condition_embed_dict[layer] = norm1 output, "(b n) l c -> b (n l) c" (one batch entry).
@@ -182,7 +182,7 @@ void Unet::block(Run& r, gpu::F32& hs, int HW, int C, const std::string& t, cons
     }
     // 4. cross attention with the learned text tokens (+ DINO attention in the main UNet)
     gpu::F32 n2(N * C);
-    hi3d::gpu::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm2.weight"), w_.vec(tb + ".norm2.bias"), 1e-5f, n2.data());
+    hipops::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm2.weight"), w_.vec(tb + ".norm2.bias"), 1e-5f, n2.data());
     {
         gpu::F32 tk(77 * C), tvv(77 * C);
         const int groups = r.dual ? 1 : 2;
@@ -217,7 +217,7 @@ void Unet::block(Run& r, gpu::F32& hs, int HW, int C, const std::string& t, cons
     // 5. feed forward (GEGLU)
     {
         gpu::F32 n3(N * C);
-        hi3d::gpu::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm3.weight"), w_.vec(tb + ".norm3.bias"), 1e-5f, n3.data());
+        hipops::layer_norm(hs.data(), int(N), C, w_.vec(tb + ".norm3.weight"), w_.vec(tb + ".norm3.bias"), 1e-5f, n3.data());
         const gpu::Linear& p0 = w_.lin(tb + ".ff.net.0.proj");
         const int D = p0.out / 2;
         // in row blocks to bound the 8C-wide temporary
@@ -359,7 +359,7 @@ void Unet::set_conditions(const float* normal_lat, const float* position_lat, in
     gpu::copy(in.data() + std::size_t(T) * 1536, dino_hidden, std::size_t(T) * 1536);
     lin(c, in.data(), 2 * std::size_t(T), pj, pr.data());
     dino_proj_.resize(2 * std::size_t(T) * pj.out);
-    hi3d::gpu::layer_norm(pr.data(), 2 * T * 4, 1024, w_.vec("unet.image_proj_model_dino.norm.weight"),
+    hipops::layer_norm(pr.data(), 2 * T * 4, 1024, w_.vec("unet.image_proj_model_dino.norm.weight"),
                           w_.vec("unet.image_proj_model_dino.norm.bias"), 1e-5f, dino_proj_.data());
     rope_.clear();
     for (std::size_t l = 0; l < rope_cos.size(); ++l) {

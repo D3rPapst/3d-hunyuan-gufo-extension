@@ -24,7 +24,7 @@ experimental `object_generation` capability (`gufo serve object-generation`,
 | Item | Value |
 | --- | --- |
 | Name | `gufo3d_hunyuan`: providers `hunyuan3d`, `hunyuan3d_mv`, `hy3dpaint` (capability `object_generation`, experimental) |
-| Needs | the `gufo3d` package 0.4.0 (`"depends": ["gufo3d"]`), compiled into the same Gufo |
+| Needs | the `gufo3d` package 0.4.0 (`"depends": ["gufo3d"]`), compiled into the same Gufo; gufo3d has its own licence, including a Hi3D part (see [Build](#build)) |
 | Extension API | `>= 0.3.82` |
 | Platforms | windows (AMD Strix Halo, `gfx1151`); Linux untested, not claimed |
 | Weights | converted safetensors, not bundled, not published (see [Models](#models)) |
@@ -41,6 +41,16 @@ cmake --preset windows-release -DBUILD_TESTING=ON "-DGUFO_EXTENSIONS=gufo3d;gufo
 cmake --build build/windows-release --target gufo gufo3d_hunyuan_shape_cpu_test gufo3d_hunyuan_mv_cpu_test gufo3d_hunyuan_paint_fill_test gufo3d_hunyuan_probe_test
 ctest --test-dir build/windows-release -L gufo3d_hunyuan --output-on-failure
 ```
+
+**What of gufo3d's licence concerns you.** gufo3d is MIT apart from the parts its `LICENSE`
+lists. This package includes and links only MIT code of gufo3d (TripoSG classes, BF16 HIP runtime,
+general HIP building blocks, GLB reader, PNG writer, object runner), xatlas (MIT) and the Lewiner
+marching cubes (BSD-3-Clause). It does not include or call gufo3d's Hi3D port (`src/models/hi3d`,
+Hi3D Open License Agreement 1.0), so using the three Hunyuan3D providers does not run Hi3D code.
+But gufo3d has no switch to leave its `hi3d` provider out: a gufo built from both packages
+contains it. If you pass such a build on, gufo3d's licence applies to it, including the Hi3D
+conditions described in gufo3d's README (distribution terms, "Powered by Hi3D 1.0" for commercial
+products that integrate it, the scale threshold).
 
 `gufo extension install` builds an extension as a loadable module, and Gufo's modules can depend
 only on extensions inside Gufo's own tree (none at all on Windows). So `gufo extension install`

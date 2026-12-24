@@ -47,7 +47,7 @@ bool has_weights_dir(const fs::path& dir) {
 
 std::unique_ptr<PaintModels> load_models(const fs::path& dir, std::string* error) {
     auto m = std::make_unique<PaintModels>();
-    m->ctx = hi3d::gpu::Context::Create(error);
+    m->ctx = hipops::Context::Create(error);
     if (!m->ctx) return nullptr;
     m->vae = Vae::Create(dir / "hy3dpaint_vae.safetensors", m->ctx.get(), error);
     if (!m->vae) return nullptr;
@@ -179,10 +179,10 @@ bool paint_glb(PaintModels& m, std::span<const std::uint8_t> glb, const std::vec
     try {
         if (refs.empty()) throw std::runtime_error("at least one reference image is needed");
         const double t0 = now();
-        hi3d::gpu::trim_cache();
-        const std::size_t free0 = hi3d::gpu::device_free_bytes();
+        hipops::trim_cache();
+        const std::size_t free0 = hipops::device_free_bytes();
         std::size_t free_min = free0;
-        auto peak = [&] { free_min = std::min(free_min, hi3d::gpu::device_free_bytes()); };
+        auto peak = [&] { free_min = std::min(free_min, hipops::device_free_bytes()); };
         report("prepare", 0);
         unirig::GlbMeshes in;
         if (!unirig::read_glb_meshes(glb, &in, error)) return false;
@@ -301,7 +301,7 @@ bool paint_glb(PaintModels& m, std::span<const std::uint8_t> glb, const std::vec
             std::swap(latents, xn);
             check();
         }
-        hi3d::gpu::synchronize();
+        hipops::synchronize();
         const double t4 = now();
         out->seconds_diffusion = t4 - t3;
         // ---- decode ----

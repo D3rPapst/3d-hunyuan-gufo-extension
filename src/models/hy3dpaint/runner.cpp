@@ -6,7 +6,7 @@
 #include <cstdio>
 #include <mutex>
 
-#include "src/models/hi3d/hip_ops.hpp"
+#include "src/core/hip/ops.hpp"
 #include "src/models/hy3dpaint/pipeline.hpp"
 
 namespace gufo::hy3dpaint {
@@ -52,11 +52,11 @@ public:
             auto keep = std::move(m_->esrgan);
             const bool ok = paint_glb(*m_, r.mesh_glb, refs, o, &g, error);
             m_->esrgan = std::move(keep);
-            hi3d::gpu::trim_cache();
+            hipops::trim_cache();
             if (!ok) return false;
         } else {
             const bool ok = paint_glb(*m_, r.mesh_glb, refs, o, &g, error);
-            hi3d::gpu::trim_cache();
+            hipops::trim_cache();
             if (!ok) return false;
         }
         out->glb = std::move(g.glb);

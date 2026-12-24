@@ -1,5 +1,5 @@
 // Hunyuan3D-2.1 Paint: the networks on HIP (HIP-free interface; device pointers are float* from
-// hi3d::gpu::F32). Images and latents are NHWC.
+// hipops::F32). Images and latents are NHWC.
 //   * Vae      SD 2.x AutoencoderKL (encoder: posterior mean * 0.18215; decoder)
 //   * Unet     UNet2p5DConditionModel: the reference UNet ("unet_dual", run once on the reference
 //              latents, keeps every transformer block's norm1 output) and the main UNet with

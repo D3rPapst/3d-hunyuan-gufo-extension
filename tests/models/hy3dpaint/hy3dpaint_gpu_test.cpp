@@ -26,7 +26,7 @@
 #include <string>
 #include <vector>
 
-#include "src/models/hi3d/hip_ops.hpp"
+#include "src/core/hip/ops.hpp"
 #include "src/models/hy3dpaint/nets.hpp"
 #include "src/models/hy3dpaint/paint_cpu.hpp"
 #include "src/models/hy3dpaint/pipeline.hpp"
@@ -36,7 +36,7 @@
 
 namespace p = gufo::hy3dpaint;
 namespace fs = std::filesystem;
-namespace hi3d = gufo::hi3d;
+namespace hipops = gufo::hipops;
 
 namespace {
 
@@ -272,7 +272,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
         std::unique_ptr<p::PaintModels> models;
         if (which == "vae") {
             models = std::make_unique<p::PaintModels>();
-            models->ctx = hi3d::gpu::Context::Create(&err);
+            models->ctx = hipops::Context::Create(&err);
             models->vae = p::Vae::Create(wdir / "hy3dpaint_vae.safetensors", models->ctx.get(), &err);
             if (!models->vae) models.reset();
         } else {
@@ -283,10 +283,10 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             return 1;
         }
         Log("load models: " + std::to_string(Now() - t0) + " s, " + std::to_string(models->bytes() >> 20) + " MiB");
-        hi3d::gpu::trim_cache();
-        const std::size_t free0 = hi3d::gpu::device_free_bytes();
+        hipops::trim_cache();
+        const std::size_t free0 = hipops::device_free_bytes();
         std::size_t free_min = free0;
-        auto peak = [&] { free_min = std::min(free_min, hi3d::gpu::device_free_bytes()); };
+        auto peak = [&] { free_min = std::min(free_min, hipops::device_free_bytes()); };
         const int h = res / 8;
         const std::size_t lat = std::size_t(h) * h * 4, img = std::size_t(res) * res * 3;
         // VAE encoder unit check
@@ -294,11 +294,11 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             const Npy nh = ReadNpy(ref / "normal_half.npy");   // [nv, 3, res, res] (half values)
             std::vector<float> x = ToNhwc(std::vector<float>(nh.v.begin(), nh.v.begin() + img), 1, 3, std::size_t(res) * res);
             for (auto& v : x) v = (v - 0.5f) * 2.0f;
-            hi3d::gpu::F32 dx, mo(lat * 2);
+            hipops::F32 dx, mo(lat * 2);
             dx.upload(x);
             t0 = Now();
             models->vae->encode_moments(dx.data(), 1, res, res, mo.data());
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             const double dt = Now() - t0;
             const auto m = mo.download();
             std::vector<float> mean(lat), logv(lat);
@@ -315,7 +315,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
         // reference / condition latents from the reference's inputs
         const Npy refimg = ReadNpy(ref / "ref_images.npy");
         const int n_ref = 1;
-        hi3d::gpu::F32 ref_lat(lat), nrm_lat(nv * lat), pos_lat(nv * lat), x(img);
+        hipops::F32 ref_lat(lat), nrm_lat(nv * lat), pos_lat(nv * lat), x(img);
         {
             std::vector<float> hostimg(img);
             for (std::size_t k = 0; k < img; ++k) hostimg[k] = (float(double(refimg.u8[k]) / 255.0) - 0.5f) * 2.0f;
@@ -340,19 +340,19 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             Compare("position embeds", pos_lat.download(), ToNhwcD(ReadNpy(ref / "embeds_position.npy"), 4, std::size_t(h) * h), 3e-3);
         }
         // DINOv2
-        hi3d::gpu::F32 dino(257 * 1536);
+        hipops::F32 dino(257 * 1536);
         {
             const Npy px = ReadNpy(ref / "dino_pixels.npy");
             t0 = Now();
             models->dino->encode(F(px), dino.data());
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             const double dt = Now() - t0;
             Compare("DINOv2 giant hidden states [257, 1536]", dino.download(), ReadNpy(ref / "dino_hidden.npy").v, 3e-3);
             Log("  (DINOv2 giant: " + std::to_string(dt) + " s)");
         }
         // UNet: reference stream + conditions from the reference's dumps (identical inputs)
         {
-            hi3d::gpu::F32 rl, nl, pl, dh;
+            hipops::F32 rl, nl, pl, dh;
             {
                 auto all = ToNhwc(F(ReadNpy(ref / "ref_latents.npy")), ReadNpy(ref / "ref_latents.npy").shape[0], 4, std::size_t(h) * h);
                 all.resize(std::size_t(n_ref) * lat);
@@ -367,7 +367,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             t0 = Now();
             models->unet->set_reference(rl.data(), n_ref, h, h);
             models->unet->set_conditions(nl.data(), pl.data(), nv, h, h, dh.data(), 257, rc, rs);
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             Log("  (reference UNet + conditions: " + std::to_string(Now() - t0) + " s)");
             peak();
             for (const char* name : {"down_0_0_0", "mid_0_0", "up_3_2_0"}) {
@@ -389,21 +389,21 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
                 const Npy uin = ReadNpy(ref / "unet_in_0.npy");
                 std::vector<float> l0(uin.v.begin(), uin.v.begin() + 2 * nv * lat);
                 l0 = ToNhwc(l0, 2 * nv, 4, std::size_t(h) * h);
-                hi3d::gpu::F32 dl, out(3 * 2 * nv * lat);
+                hipops::F32 dl, out(3 * 2 * nv * lat);
                 dl.upload(l0);
                 for (int k = 0; k < 2; ++k) {
                     t0 = Now();
                     models->unet->forward(dl.data(), 999.f, out.data());
-                    hi3d::gpu::synchronize();
+                    hipops::synchronize();
                     Log("UNet call " + std::to_string(k + 1) + ": " + std::to_string(Now() - t0) + " s");
                 }
-                hi3d::gpu::profile_enable(true);
+                hipops::profile_enable(true);
                 t0 = Now();
                 models->unet->forward(dl.data(), 999.f, out.data());
-                hi3d::gpu::synchronize();
+                hipops::synchronize();
                 Log("profiled UNet call: " + std::to_string(Now() - t0) + " s");
-                hi3d::gpu::profile_enable(false);
-                for (const auto& l : hi3d::gpu::profile_take()) {
+                hipops::profile_enable(false);
+                for (const auto& l : hipops::profile_take()) {
                     std::ostringstream o;
                     o << std::fixed << std::setprecision(3) << "  " << l.seconds << " s  " << l.count << "x  " << l.name;
                     Log(o.str());
@@ -414,12 +414,12 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             const Npy uin = ReadNpy(ref / "unet_in_0.npy");   // [3, 2, nv, 4, h, h]
             std::vector<float> l0(uin.v.begin(), uin.v.begin() + 2 * nv * lat);
             l0 = ToNhwc(l0, 2 * nv, 4, std::size_t(h) * h);
-            hi3d::gpu::F32 dl, out(3 * 2 * nv * lat);
+            hipops::F32 dl, out(3 * 2 * nv * lat);
             dl.upload(l0);
             const Npy ts = ReadNpy(ref / "timesteps.npy");
             t0 = Now();
             models->unet->forward(dl.data(), float(ts.v[0]), out.data());
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             const double dt = Now() - t0;
             peak();
             Compare("UNet output step 0 [36, 4, h, w] (uncond / ref / full)", out.download(),
@@ -436,7 +436,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
             const Npy init = ReadNpy(ref / "init_latents.npy");
             const Npy steps_ref = ReadNpy(ref / "step_latents.npy");   // [steps, 2nv, 4, h, h]
             const std::size_t nlat = 2 * nv * lat;
-            hi3d::gpu::F32 latents, raw(3 * nlat), eps(nlat), m_this(nlat), m_prev(nlat), m_prev2(nlat), last(nlat), xn(nlat);
+            hipops::F32 latents, raw(3 * nlat), eps(nlat), m_this(nlat), m_prev(nlat), m_prev2(nlat), last(nlat), xn(nlat);
             latents.upload(ToNhwc(F(init), 2 * nv, 4, std::size_t(h) * h));
             p::UniPC sched(int(ts.count()));
             namespace g = gufo::hy3dpaint::gpu;
@@ -476,17 +476,17 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
                     Compare("latents after step " + std::to_string(i + 1), latents.download(),
                             ToNhwcD2(rs_, 2 * nv, 4, std::size_t(h) * h), 5e-2);
             }
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             Log("  (15 steps: " + std::to_string(Now() - t0) + " s)");
             peak();
             // decode the reference's final latents (unit check) and compare the images
-            hi3d::gpu::F32 fl, dec(img);
+            hipops::F32 fl, dec(img);
             const std::size_t per_step = steps_ref.count() / steps_ref.shape[0];
             std::vector<double> last_ref(steps_ref.v.end() - per_step, steps_ref.v.end());
             fl.upload(ToNhwc(std::vector<float>(last_ref.begin(), last_ref.end()), 2 * nv, 4, std::size_t(h) * h));
             t0 = Now();
             models->vae->decode(fl.data(), 1, h, h, dec.data());
-            hi3d::gpu::synchronize();
+            hipops::synchronize();
             Log("  (VAE decode 1 view: " + std::to_string(Now() - t0) + " s)");
             peak();
             Compare("VAE decoder (reference latents, view 0)", dec.download(),
@@ -507,7 +507,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
         // RealESRGAN on the reference's multiview images
         if (models->esrgan) {
             const Npy mv = ReadNpy(ref / "mv_images.npy"), sr = ReadNpy(ref / "sr_images.npy"), sr16 = ReadNpy(ref / "sr_images_fp16.npy");
-            hi3d::gpu::F32 in(img), up(img * 16);
+            hipops::F32 in(img), up(img * 16);
             std::vector<float> hostimg(img);
             for (int i = 0; i < 2; ++i) {
                 const int v = i == 0 ? 0 : nv;
@@ -516,7 +516,7 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
                 in.upload(hostimg);
                 t0 = Now();
                 models->esrgan->upscale(in.data(), res, res, up.data());
-                hi3d::gpu::synchronize();
+                hipops::synchronize();
                 const double dt = Now() - t0;
                 peak();
                 const auto o4 = up.download();

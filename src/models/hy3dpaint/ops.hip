@@ -181,10 +181,10 @@ void conv2d(Context& c, const float* x, int B, int H, int W, int ci, const Linea
     const std::size_t K = std::size_t(l.in);
     const int xs = x_stride < 0 ? ci : x_stride;
     if (k == 1 && stride == 1 && pad == 0 && !up2 && xs == ci) {
-        hi3d::gpu::linear(c, x, static_cast<int>(M), l, y, accumulate);
+        hipops::linear(c, x, static_cast<int>(M), l, y, accumulate);
         return;
     }
-    hi3d::gpu::ProfileScope prof("hy3dpaint conv2d (im2col F16 + GEMM)");
+    hipops::ProfileScope prof("hy3dpaint conv2d (im2col F16 + GEMM)");
     const std::size_t rows = std::max<std::size_t>(64, (std::size_t{256} << 20) / (K * 2));
     for (std::size_t r0 = 0; r0 < M; r0 += rows) {
         const std::size_t r = std::min(rows, M - r0);
@@ -192,13 +192,13 @@ void conv2d(Context& c, const float* x, int B, int H, int W, int ci, const Linea
         auto* col = reinterpret_cast<__half*>(c.half_scratch().data());
         Im2colKernel<<<blocks_for(r * K), kThreads>>>(x, H, W, ci, xs, k, stride, pad, Ho, Wo, up2 ? 1 : 0, r0, r, col);
         launched("im2col");
-        hi3d::gpu::linear_half(c, c.half_scratch().data(), static_cast<int>(r), l, y + r0 * l.out, accumulate);
+        hipops::linear_half(c, c.half_scratch().data(), static_cast<int>(r), l, y + r0 * l.out, accumulate);
     }
 }
 
 void group_norm(const float* x, int B, int HW, int C, int G, const float* w, const float* b, float eps, bool silu,
                 float* y) {
-    hi3d::gpu::ProfileScope prof("hy3dpaint group norm");
+    hipops::ProfileScope prof("hy3dpaint group norm");
     GroupNormKernel<<<B * G, kThreads>>>(x, HW, C, G, w, b, eps, silu ? 1 : 0, y);
     launched("group norm");
 }

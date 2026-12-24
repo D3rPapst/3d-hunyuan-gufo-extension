@@ -1,5 +1,5 @@
 // Hunyuan3D-2.1 Paint: device copy of one converted safetensors file (tools/hy3dpaint/convert.py).
-// Every 2D "*.weight" F16 tensor becomes a hi3d::gpu::Linear ([in, out], F16, with "*.bias" when
+// Every 2D "*.weight" F16 tensor becomes a hipops::Linear ([in, out], F16, with "*.bias" when
 // present); every other tensor an F32 device vector. Throws std::runtime_error on missing names.
 // Written with AI assistance (Claude Code), 2026-12-20.
 #pragma once

@@ -6,7 +6,7 @@
 # Tencent Hunyuan 3D licences do not apply in the European Union, the United Kingdom and South Korea.
 #
 # This package builds on gufo3d ("depends" in extension.json): the TripoSG classes, the BF16 HIP
-# runtime, Hi3D's HIP blocks, the GLB reader, the PNG writer, xatlas and the object runner come from
+# runtime, the general HIP building blocks, the GLB reader, the PNG writer, xatlas and the object runner come from
 # there as gufo::gufo3d_* exports, and their headers ("src/models/triposg/...", "src/provider/...")
 # from its source root. It has to be compiled into gufo together with gufo3d
 # (-DGUFO_EXTENSION_DIRS=<gufo3d>;<gufo3d_hunyuan>); Gufo's loadable modules cannot depend on an
@@ -170,12 +170,12 @@ gufo3d_hunyuan_hip_model(gufo3d_hunyuan_mv
                  gufo::gufo3d_qi_hip gufo::gufo3d_mesh_print gufo_ext_runtime gufo_ext_hip hip::host
   HIP_OPTIONS -O3 -ffp-contract=off)
 gufo3d_hunyuan_hip_model(gufo3d_hunyuan_paint
-  DEFINE GUFO_HY3DPAINT_HIP GUFO_HI3D_HIP
+  DEFINE GUFO_HY3DPAINT_HIP
   SOURCES src/models/hy3dpaint/weights.cpp src/models/hy3dpaint/vae.cpp src/models/hy3dpaint/unet.cpp
           src/models/hy3dpaint/dino.cpp src/models/hy3dpaint/esrgan.cpp src/models/hy3dpaint/pipeline.cpp
           src/models/hy3dpaint/runner.cpp
   HIP_SOURCES src/models/hy3dpaint/ops.hip
-  LINK_LIBRARIES gufo3d_hunyuan_paint_cpu gufo::gufo3d_hi3d gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
+  LINK_LIBRARIES gufo3d_hunyuan_paint_cpu gufo::gufo3d_hip_ops gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
                  gufo::gufo3d_triposg_cpu gufo::gufo3d_mesh_print gufo_ext_runtime gufo_ext_hip hip::host roc::rocblas
                  roc::hipblaslt
   HIP_OPTIONS -O3)
@@ -216,7 +216,7 @@ foreach(pair "gufo3d_hunyuan_shape_gpu_test;tests/models/hunyuan3d/hunyuan3d_gpu
   list(GET pair 1 source)
   list(GET pair 2 library)
   gufo_extension_target(NAME ${name} SOURCES ${source}
-    LINK_LIBRARIES ${library} gufo::gufo3d_triposg gufo::gufo3d_hi3d gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
+    LINK_LIBRARIES ${library} gufo::gufo3d_triposg gufo::gufo3d_hip_ops gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
                    gufo::gufo3d_triposg_cpu gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host)
   if(TARGET ${name})
     set_target_properties(${name} PROPERTIES EXCLUDE_FROM_ALL TRUE)

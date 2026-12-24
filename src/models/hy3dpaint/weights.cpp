@@ -44,7 +44,7 @@ bool DeviceWeights::Load(const std::filesystem::path& file, const std::vector<st
                     if (!bias.empty()) l->bias.upload(bias);
                 } else {
                     if (!tf.ReadF32(name, 0, &buf, error)) return false;
-                    hi3d::gpu::make_linear(l.get(), buf, bias, static_cast<int>(sh[0]), static_cast<int>(sh[1]), true);
+                    hipops::make_linear(l.get(), buf, bias, static_cast<int>(sh[0]), static_cast<int>(sh[1]), true);
                 }
                 bytes_ += l->bytes();
                 lins_[base] = std::move(l);

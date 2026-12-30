@@ -24,7 +24,7 @@ experimental `object_generation` capability (`gufo serve object-generation`,
 | Item | Value |
 | --- | --- |
 | Name | `gufo3d_hunyuan`: providers `hunyuan3d`, `hunyuan3d_mv`, `hy3dpaint` (capability `object_generation`, experimental) |
-| Needs | the `gufo3d` package 0.4.0 at revision `83718ba55be33e78f2eda447a7ca47d60c4452dc` (`"depends": ["gufo3d"]`), compiled into the same Gufo; gufo3d has its own licence, including a Hi3D part (see [Build](#build)) |
+| Needs | the `gufo3d` package 0.4.0 at revision `780c5295d967cf634598a213784b3bbeb20f3421` (`"depends": ["gufo3d"]`), compiled into the same Gufo; gufo3d has its own licence, including a Hi3D part (see [Build](#build)) |
 | Extension API | `>= 0.3.82` |
 | Platforms | windows (AMD Strix Halo, `gfx1151`); Linux untested, not claimed |
 | Weights | converted safetensors, not bundled, not published (see [Models](#models)) |
@@ -37,13 +37,13 @@ GLB reader, xatlas and the object runner of `gufo3d` through that package's `guf
 exports, so both have to be compiled into Gufo together.
 
 **The gufo3d revision this package needs** is
-[`83718ba55be33e78f2eda447a7ca47d60c4452dc`](https://github.com/D3rPapst/3d-gufo-extension/commit/83718ba55be33e78f2eda447a7ca47d60c4452dc)
-(gufo3d 0.4.0, tag `v0.4.0-core`). The package is built and tested against exactly that tree. Its
+[`780c5295d967cf634598a213784b3bbeb20f3421`](https://github.com/D3rPapst/3d-gufo-extension/commit/780c5295d967cf634598a213784b3bbeb20f3421)
+(gufo3d 0.4.0, tag `v0.4.0-core-r2`). The package is built and tested against exactly that tree. Its
 headers and `gufo::gufo3d_*` targets are not a stable interface: another gufo3d revision may not
 compile with this package, so check out that commit.
 
 ```powershell
-git -C D:/path/to/3d-gufo-extension checkout 83718ba55be33e78f2eda447a7ca47d60c4452dc
+git -C D:/path/to/3d-gufo-extension checkout 780c5295d967cf634598a213784b3bbeb20f3421
 cmake --preset windows-release -DBUILD_TESTING=ON "-DGUFO_EXTENSIONS=gufo3d;gufo3d_hunyuan" "-DGUFO_EXTENSION_DIRS=D:/path/to/3d-gufo-extension;D:/path/to/gufo3d-hunyuan"
 cmake --build build/windows-release --target gufo gufo3d_hunyuan_shape_cpu_test gufo3d_hunyuan_shape_preprocess_test gufo3d_hunyuan_mv_cpu_test gufo3d_hunyuan_paint_fill_test gufo3d_hunyuan_probe_test
 ctest --test-dir build/windows-release -L gufo3d_hunyuan --output-on-failure
@@ -134,9 +134,14 @@ view sees are filled from the neighbouring mesh surface (CPU test `gufo3d_hunyua
 
 ## Release notes
 
-**After 0.4.0 (not released yet).** Needs gufo3d at revision
-`83718ba55be33e78f2eda447a7ca47d60c4452dc`.
+**0.4.0.** First release as a package of its own. Needs gufo3d 0.4.0 at revision
+`780c5295d967cf634598a213784b3bbeb20f3421` (tag `v0.4.0-core-r2`). Changes since this package was first submitted (still 0.4.0,
+since no 0.4.0 has been listed):
 
+- gufo3d's UniRig provider left gufo3d. The paint pipeline and its GPU test now read GLB meshes
+  with gufo3d's GLB scene reader (`src/core/mesh/glb_scene.hpp`, target `gufo::gufo3d_mesh_print`)
+  instead of `src/models/unirig/glb_rig.hpp` and `gufo::gufo3d_unirig_cpu`. Because of this
+  change the package no longer builds against the older gufo3d revision `83718ba5`.
 - Fixed: the image preprocessing of `hunyuan3d` and `hunyuan3d_mv` wrote past an empty buffer when
   the visible area of the request image was so thin that its scaled size had zero rows (for
   example two full rows of a 1000 x 1000 image). Such an image is now rejected with
@@ -146,11 +151,8 @@ view sees are filled from the neighbouring mesh surface (CPU test `gufo3d_hunyua
   The preprocessing builds a square of that side, which was unbounded before.
 - New CPU test `gufo3d_hunyuan.shape_preprocess`: thin shapes in both directions, one visible
   pixel, empty and full alpha planes, long images.
-- The benchmark files were measured before this fix (commit `2f01c5e3`); it changes input checks
-  only, no network, sampling or decoding code.
-
-**0.4.0.** First release as a package of its own. Needs gufo3d 0.4.0 at revision
-`83718ba55be33e78f2eda447a7ca47d60c4452dc`.
+- All four models were measured again on the code of this release (see
+  [docs/benchmarks](docs/benchmarks/README.md)).
 
 ## Layout
 

@@ -4,10 +4,10 @@ One gufo `benchmarks.json` per measured model (category `3d`), in `docs/benchmar
 
 | Model | cup | stool | figure | mean wall time (objects) |
 | --- | --- | --- | --- | --- |
-| `hunyuan3d-2.1` | 213.2 s, 11.7 GiB, 200,000 faces, closed | 162.9 s, 11.5 GiB, 200,000 faces, closed | 137.9 s, 11.6 GiB, 200,000 faces, closed | 171.3 s (3) |
-| `hunyuan3d-2mv` | 296.7 s, 9.2 GiB, 200,000 faces, closed | 255.3 s, 9.1 GiB, 200,000 faces, closed | 230.7 s, 9.1 GiB, 200,000 faces, closed | 260.9 s (3) |
-| `hunyuan3d-2mv-turbo` | 108.0 s, 9.2 GiB, 200,000 faces, closed | 61.4 s, 8.9 GiB, 200,000 faces, closed | 38.2 s, 8.9 GiB, 200,000 faces, closed | 69.2 s (3) |
-| `hunyuan3d-2.1-paint` | 154.6 s, 19.0 GiB, 2,184 faces, closed, 2 textures | 157.0 s, 19.1 GiB, 4,096 faces, 2 textures | 157.2 s, 18.9 GiB, 16,448 faces, 2 textures | 156.3 s (3) |
+| `hunyuan3d-2.1` | 210.6 s, 11.9 GiB, 200,000 faces, closed | 160.6 s, 11.4 GiB, 200,000 faces, closed | 135.8 s, 11.5 GiB, 200,000 faces, closed | 169.0 s (3) |
+| `hunyuan3d-2mv` | 291.6 s, 9.2 GiB, 200,000 faces, closed | 252.9 s, 9.0 GiB, 200,000 faces, closed | 235.4 s, 8.9 GiB, 200,000 faces, closed | 260.0 s (3) |
+| `hunyuan3d-2mv-turbo` | 106.8 s, 9.3 GiB, 200,000 faces, closed | 61.3 s, 9.4 GiB, 200,000 faces, closed | 37.3 s, 9.3 GiB, 200,000 faces, closed | 68.5 s (3) |
+| `hunyuan3d-2.1-paint` | 153.1 s, 19.1 GiB, 2,184 faces, closed, 2 textures | 155.1 s, 19.1 GiB, 4,096 faces, 2 textures | 156.9 s, 19.0 GiB, 16,448 faces, 2 textures | 155.1 s (3) |
 
 `hunyuan3d-2mv-turbo` (default request: 5 steps) is measured here for **time and memory only**;
 the quality of its results was not assessed.
@@ -15,15 +15,14 @@ the quality of its results was not assessed.
 Each cell: client wall time of one request (POST until the result is downloaded), the peak
 memory of the server during that request, and the result mesh. One request per object with the
 model's default settings and seed 42, on a warm server; a warm-up request before is not counted.
-Measured on 2026-12-24 on gfx1151 under Windows (Strix Halo) through
+Measured on 2026-12-30 on gfx1151 under Windows (Strix Halo) through
 `gufo serve object-generation`, all four models in one run.
 
-- **Measured revision and binary.** The files name gufo3d_hunyuan `2f01c5e3`, the tree the run
-  was made from. The `gufo.exe` was built from gufo3d `7b6bc267` and gufo3d_hunyuan `371a98a6`.
-  The two gufo3d_hunyuan trees differ only in two Python weight converters
-  (`tools/hunyuan3d/convert_to_gufo.py`, `tools/hunyuan3d_mv/convert_to_gufo.py`), `README.md`
-  and the benchmark files in this directory; no C++ source and no build file differs. The
-  binary was not rebuilt for that.
+- **Measured revision and binary.** The files name gufo3d_hunyuan
+  `92f988e96343982ff602b1028b7347a455e55161`, the code commit of this release; the release commit
+  adds only these benchmark files and Markdown on top of it. The `gufo.exe` was built from exactly
+  that commit together with gufo3d `de37057dc00b124c7063008c1e35b40dc1d57f96`, the code commit of
+  gufo3d's release `780c5295` (which adds only gufo3d's benchmark files and Markdown).
 
 - "closed" means: after welding equal positions, every edge of the result has exactly two
   faces (checked by the evaluation script).

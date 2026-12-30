@@ -32,7 +32,7 @@
 #include "src/models/hy3dpaint/pipeline.hpp"
 #include "src/models/hy3dpaint/scheduler.hpp"
 #include "src/models/trellis2/png.hpp"
-#include "src/models/unirig/glb_rig.hpp"
+#include "src/core/mesh/glb_scene.hpp"
 
 namespace p = gufo::hy3dpaint;
 namespace fs = std::filesystem;
@@ -574,9 +574,9 @@ int Parity(const fs::path& wdir, const fs::path& ref, const std::string& which) 
 int Uv(const fs::path& glb, const fs::path& ref) {
     std::ifstream in(glb, std::ios::binary);
     std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-    gufo::unirig::GlbMeshes g;
+    gufo::mesh::GlbMeshes g;
     std::string err;
-    if (!gufo::unirig::read_glb_meshes(bytes, &g, &err)) {
+    if (!gufo::mesh::read_glb_meshes(bytes, &g, &err)) {
         Log(err);
         return 1;
     }
@@ -695,9 +695,9 @@ int Paint(int argc, char** argv) {
        << " MiB, weights " << (models->bytes() >> 20) << " MiB, GLB " << (r.glb.size() >> 10) << " KiB";
     Log(o2.str());
     // geometry check against the input
-    gufo::unirig::GlbMeshes a, b;
+    gufo::mesh::GlbMeshes a, b;
     std::string e3;
-    if (gufo::unirig::read_glb_meshes(bytes, &a, &e3) && gufo::unirig::read_glb_meshes(r.glb, &b, &e3)) {
+    if (gufo::mesh::read_glb_meshes(bytes, &a, &e3) && gufo::mesh::read_glb_meshes(r.glb, &b, &e3)) {
         std::size_t bad = 0;
         const std::size_t nf = std::min(a.faces.size(), b.faces.size());
         for (std::size_t f = 0; f < nf; ++f)

@@ -11,7 +11,7 @@
 
 #include "src/models/hy3dpaint/scheduler.hpp"
 #include "src/models/trellis2/png.hpp"
-#include "src/models/unirig/glb_rig.hpp"
+#include "src/core/mesh/glb_scene.hpp"
 
 namespace gufo::hy3dpaint {
 
@@ -184,8 +184,8 @@ bool paint_glb(PaintModels& m, std::span<const std::uint8_t> glb, const std::vec
         std::size_t free_min = free0;
         auto peak = [&] { free_min = std::min(free_min, hipops::device_free_bytes()); };
         report("prepare", 0);
-        unirig::GlbMeshes in;
-        if (!unirig::read_glb_meshes(glb, &in, error)) return false;
+        gufo::mesh::GlbMeshes in;
+        if (!gufo::mesh::read_glb_meshes(glb, &in, error)) return false;
         std::vector<float> pos(in.positions.size() * 3);
         for (std::size_t i = 0; i < in.positions.size(); ++i)
             for (int k = 0; k < 3; ++k) pos[i * 3 + k] = in.positions[i][k];

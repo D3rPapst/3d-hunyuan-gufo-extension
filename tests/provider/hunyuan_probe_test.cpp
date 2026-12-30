@@ -78,7 +78,7 @@ int main() {
   WriteSafetensors(paint / "hy3dpaint_dino.safetensors", "{}");
   Expect(h::ProbeHy3dPaint(paint.string()) && !h::ProbeHy3dPaint(hunyuan.string()) && !h::ProbeHunyuan3d(paint.string()),
          "paint probe");
-  Expect(!g::ProbeTrellis2(paint.string()) && !g::ProbeHi3d(paint.string()) && !g::ProbeUnirig(paint.string()),
+  Expect(!g::ProbeTrellis2(paint.string()) && !g::ProbeHi3d(paint.string()) && !g::ProbeDirect3dV3(paint.string()),
          "the directory providers of gufo3d do not claim the paint folder");
 
   std::error_code ec;

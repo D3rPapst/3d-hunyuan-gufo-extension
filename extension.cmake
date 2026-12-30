@@ -177,7 +177,7 @@ gufo3d_hunyuan_hip_model(gufo3d_hunyuan_paint
           src/models/hy3dpaint/dino.cpp src/models/hy3dpaint/esrgan.cpp src/models/hy3dpaint/pipeline.cpp
           src/models/hy3dpaint/runner.cpp
   HIP_SOURCES src/models/hy3dpaint/ops.hip
-  LINK_LIBRARIES gufo3d_hunyuan_paint_cpu gufo::gufo3d_hip_ops gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
+  LINK_LIBRARIES gufo3d_hunyuan_paint_cpu gufo::gufo3d_hip_ops gufo::gufo3d_trellis2_cpu
                  gufo::gufo3d_triposg_cpu gufo::gufo3d_mesh_print gufo_ext_runtime gufo_ext_hip hip::host roc::rocblas
                  roc::hipblaslt
   HIP_OPTIONS -O3)
@@ -218,7 +218,7 @@ foreach(pair "gufo3d_hunyuan_shape_gpu_test;tests/models/hunyuan3d/hunyuan3d_gpu
   list(GET pair 1 source)
   list(GET pair 2 library)
   gufo_extension_target(NAME ${name} SOURCES ${source}
-    LINK_LIBRARIES ${library} gufo::gufo3d_triposg gufo::gufo3d_hip_ops gufo::gufo3d_unirig_cpu gufo::gufo3d_trellis2_cpu
+    LINK_LIBRARIES ${library} gufo::gufo3d_triposg gufo::gufo3d_hip_ops gufo::gufo3d_mesh_print gufo::gufo3d_trellis2_cpu
                    gufo::gufo3d_triposg_cpu gufo_ext_runtime gufo_ext_core gufo_ext_hip hip::host)
   if(TARGET ${name})
     set_target_properties(${name} PROPERTIES EXCLUDE_FROM_ALL TRUE)
